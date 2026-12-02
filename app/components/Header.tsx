@@ -122,6 +122,7 @@ export function HeaderMenu({
       {viewport === 'mobile' && (
         <>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
+          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">All</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/jewels-by-tulz">Jewels by Tulz</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/jewels-by-tulz-too">Jewels by Tulz Too</NavLink>
@@ -129,6 +130,7 @@ export function HeaderMenu({
       )}
       {viewport === 'desktop' && <>
         <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
+        <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/jewels-by-tulz">Jewels by Tulz</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/jewels-by-tulz-too">Jewels by Tulz Too</NavLink>
         {shopMenu}

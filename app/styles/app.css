@@ -1994,6 +1994,212 @@ button.reset:hover:not(:has(> *)) {
   font-size: 12px;
 }
 
+/* About page */
+.about-page {
+  --about-gutter: clamp(24px, 5vw, 72px);
+  background: #fff;
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  padding: 48px var(--about-gutter) 64px var(--about-gutter);
+}
+
+.about-hero {
+  margin: 0 auto 130px;
+  max-width: 1320px;
+  text-align: center;
+}
+
+.about-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.about-hero-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5.2vw, 64px);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.about-hero-copy h1 span {
+  display: block;
+}
+
+.about-lead {
+  font-size: 18px;
+  line-height: 1.72;
+  margin: 0;
+  max-width: none;
+  text-align: left;
+  width: 100%;
+}
+
+.about-action {
+  align-items: center;
+  appearance: none;
+  background: var(--color-accent-gold);
+  border: 0;
+  border-radius: 2px;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1;
+  min-height: 56px;
+  padding: 0 40px;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) ease-in,
+    color var(--motion-base) ease-in,
+    transform var(--motion-base) ease-in;
+  width: fit-content;
+}
+
+.about-action:hover {
+  background: color-mix(in srgb, var(--color-accent-gold) 80%, #000);
+  transform: translateY(-2px);
+}
+
+.about-action:focus-visible {
+  outline: 2px solid var(--color-accent-gold);
+  outline-offset: 4px;
+}
+
+.about-image-wrap {
+  aspect-ratio: 4 / 5;
+  background: var(--color-background-subtle);
+  display: block;
+  max-height: 460px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.about-image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+}
+
+.about-section {
+  align-items: center;
+  display: grid;
+  gap: clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0 auto 110px;
+  max-width: 1320px;
+}
+
+.about-section-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+
+.about-section-copy h2 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.5vw, 40px);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.about-section-copy p {
+  font-size: 17px;
+  line-height: 1.72;
+  margin: 0;
+  max-width: none;
+}
+
+.about-signoff {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.4;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .about-page {
+    padding: 32px var(--about-gutter) 48px var(--about-gutter);
+  }
+
+  .about-hero,
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 5vw, 40px);
+    margin-bottom: 80px;
+  }
+
+  .about-hero-copy,
+  .about-section-copy {
+    align-items: start;
+    justify-content: start;
+  }
+
+  .about-hero-copy h1 {
+    margin-bottom: 12px;
+  }
+
+  .about-section .about-image-wrap {
+    max-height: 360px;
+  }
+
+  .about-action {
+    padding: 0 24px;
+    width: 100%;
+  }
+
+  .about-section--image-first .about-section-copy {
+    order: 1;
+  }
+
+  .about-section--image-first .about-section-image {
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-action {
+    transform: none;
+    transition:
+      background-color var(--motion-base) ease-in,
+      color var(--motion-base) ease-in;
+  }
+
+  .about-action:hover {
+    transform: none;
+  }
+}
+
+.about-closeout {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0 auto 110px;
+  max-width: 1320px;
+  text-align: center;
+}
+
+.about-closeout .about-signoff {
+  margin: 0;
+}
+
+.about-closeout .about-action {
+  width: fit-content;
+  margin: 0 auto;
+}
+
 @media (min-width: 768px) {
   .home-hero {
     gap: clamp(24px, 3vw, 48px);
