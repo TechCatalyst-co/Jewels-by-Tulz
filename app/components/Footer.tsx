@@ -1,5 +1,5 @@
 import {Suspense} from 'react';
-import {Await} from 'react-router';
+import {Await, NavLink} from 'react-router';
 import {FaInstagram, FaFacebook, FaPinterest} from 'react-icons/fa';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
 
@@ -44,9 +44,9 @@ export function Footer({
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
+                    <NavLink className="footer-link" to="/faq">
                       FAQs
-                    </button>
+                    </NavLink>
                   </li>
                   <li>
                     <button type="button" onClick={(event) => placeholderClick(event)}>
