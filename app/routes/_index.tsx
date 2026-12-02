@@ -3,11 +3,13 @@ import type {Route} from './+types/_index';
 import {Suspense} from 'react';
 import type {RecommendedProductsQuery} from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
-import welcomeImage from '~/assets/jewels-by-tulz-welcome-image.png';
+import {Hero} from '~/components/Hero';
 import {PromoDiscountWidget} from '~/components/PromoDiscountWidget';
 import {MockShopNotice} from '~/components/MockShopNotice';
 import {FeaturedCollections} from '~/components/FeaturedCollections';
 import {FeaturedCategories} from '~/components/FeaturedCategories';
+import { HeroOptionA } from '~/components/HeroOptionA';
+import { HeroOptionB } from '~/components/HeroOptionB';
 
 export const meta: Route.MetaFunction = () => {
   return [
@@ -75,23 +77,7 @@ export default function Homepage() {
     <div className="home">
       {data.isShopLinked ? null : <MockShopNotice />}
       <PromoDiscountWidget />
-      <section className="home-hero" aria-labelledby="home-hero-heading">
-        <div className="home-hero-copy">
-          <p className="eyebrow">JEWELRY BY TULZ · MORE THAN JEWELRY</p>
-          <h1 id="home-hero-heading">Prettier Things. Happier People.</h1>
-          <p className="home-hero-description">
-            Come on in... Take a click around. <br></br>If you have any questions, I'm here to answer them all.
-          </p>
-          <Link className="button-primary" to={collectionUrl}>
-            Discover the collection
-          </Link>
-        </div>
-        <div className="home-hero-image-wrap">
-          <Link className="home-hero-slide-link" to="/collections/all" aria-label="Explore all jewelry collections">
-            <img className="home-hero-image" src={welcomeImage} alt="Jewels by Tulz collection" loading="eager" />
-          </Link>
-        </div>
-      </section>
+      <HeroOptionA collectionUrl={collectionUrl} />
 
       <div className="brand-promises" aria-label="Jewels by Tulz values">
         <p>Considered design</p>
