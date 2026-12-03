@@ -1,5 +1,5 @@
 import {Link} from 'react-router';
-import welcomeImage from '~/assets/welcome-image-wide.jpeg';
+import welcomeImage from '~/assets/welcome-image.png';
 
 export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
   return (
@@ -19,15 +19,17 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
         </Link>
         <div className="hero-option-a-shade" aria-hidden="true" />
         <div className="hero-option-a-content">
-          <p className="hero-option-a-eyebrow">JEWELRY BY TULZ · MORE THAN JEWELRY</p>
+          
           <h1 id="home-hero-heading">
-            <span>Prettier Things.</span>
-            <span>Happier People.</span>
+            <span>Welcome To</span>
+            <span>My World</span>
           </h1>
           <p className="hero-option-a-description">
-            Come on in... Take a click around. <br />
-            If you have any questions, I'm here to answer them all.
+            Come on in... Something fabulous awaits!
+            Your one-stop destination for exquisite diamonds, luxurious fine jewelry, custom creations, and more — with something for every style, occasion, and budget.
+            Don't forget to check out our new Jewels by Tulz Too collection — the next best thing to fine jewelry.
           </p>
+          <p className="hero-option-a-eyebrow">Because everyone deserves a little luxury.</p>
           <Link className="hero-option-a-cta" to={collectionUrl}>
             Discover the collection
           </Link>
@@ -89,6 +91,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             letter-spacing: -.035em;
             margin: 0;
             width: 100%;
+            text-align: center;
           }
           .hero-option-a h1 span {
             display: block;
