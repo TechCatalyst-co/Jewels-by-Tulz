@@ -2704,6 +2704,16 @@ button.reset:hover:not(:has(> *)) {
 * routes/collections._index.tsx
 * --------------------------------------------------
 */
+.collections,
+.collection {
+  --collection-gutter: clamp(20px, 4vw, 56px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1600px;
+  padding: 40px var(--collection-gutter) 64px;
+  width: 100%;
+}
+
 .collections-grid {
   display: grid;
   grid-gap: 1.5rem;

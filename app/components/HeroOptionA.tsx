@@ -84,6 +84,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             font: 600 13px/1.4 var(--font-sans, sans-serif);
             letter-spacing: .1em;
             margin: 0;
+            text-align: center;
           }
           .hero-option-a h1 {
             color: #fff;
@@ -98,7 +99,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             white-space: nowrap;
             width: 100%;
             transform: scaleX(.86);
-            transform-origin: left center;
+            transform-origin: center center;
           }
           .hero-option-a .hero-option-a-description {
             color: #fff;
@@ -123,7 +124,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           .hero-option-a-image-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
           @media (max-width: 700px) {
             .hero-option-a { min-height: min(760px, 86svh); }
-            .hero-option-a-image { object-position: center; }
+            .hero-option-a-image { object-position: 20% 50%; }
             .hero-option-a-shade {
               background: linear-gradient(0deg, rgba(27, 18, 14, .94) 0%, rgba(27, 18, 14, .78) 43%, rgba(27, 18, 14, .14) 76%, rgba(27, 18, 14, .02) 100%);
             }
@@ -137,6 +138,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             }
             .hero-option-a-content > * { max-width: 100%; }
             .hero-option-a h1 { font-size: clamp(30px, 8.5vw, 48px); }
+            .hero-option-a-eyebrow { white-space: normal; }
           }
           @media (prefers-reduced-motion: reduce) {
             .hero-option-a-cta { transition: none; }
