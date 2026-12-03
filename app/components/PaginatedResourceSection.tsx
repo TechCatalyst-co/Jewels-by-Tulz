@@ -1,38 +1,66 @@
 import * as React from 'react';
 import {Pagination} from '@shopify/hydrogen';
 
+type PaginationRenderData<NodesType> = {
+  nodes: Array<NodesType>;
+  isLoading: boolean;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+  previousPageUrl: string;
+  nextPageUrl: string;
+};
+
+type PaginatedResourceSectionProps<NodesType> = {
+  connection: React.ComponentProps<typeof Pagination<NodesType>>['connection'];
+  children: React.FunctionComponent<{node: NodesType; index: number}>;
+  ariaLabel?: string;
+  resourcesClassName?: string;
+  showNavigation?: boolean;
+  headerControls?: React.FunctionComponent<PaginationRenderData<NodesType>>;
+  footerControls?: React.FunctionComponent<PaginationRenderData<NodesType>>;
+};
+
 /**
- * <PaginatedResourceSection> encapsulates the previous and next pagination behaviors throughout your application.
+ * <PaginatedResourceSection> encapsulates cursor-based pagination behaviors throughout your application.
+ *
+ * It wraps Hydrogen's `<Pagination>` and renders the paginated resources. Optional `headerControls`
+ * and `footerControls` render props receive Hydrogen's pagination render data for custom cursor-based controls.
  */
 export function PaginatedResourceSection<NodesType>({
   connection,
   children,
   ariaLabel,
   resourcesClassName,
-}: {
-  connection: React.ComponentProps<typeof Pagination<NodesType>>['connection'];
-  children: React.FunctionComponent<{node: NodesType; index: number}>;
-  ariaLabel?: string;
-  resourcesClassName?: string;
-}) {
+  showNavigation = true,
+  headerControls,
+  footerControls,
+}: PaginatedResourceSectionProps<NodesType>) {
   return (
     <Pagination connection={connection}>
-      {({nodes, isLoading, PreviousLink, NextLink}) => {
-        const resourcesMarkup = nodes.map((node, index) =>
-          children({node, index}),
-        );
+      {({
+        nodes,
+        isLoading,
+        hasPreviousPage,
+        hasNextPage,
+        previousPageUrl,
+        nextPageUrl,
+        PreviousLink,
+        NextLink,
+      }) => {
+        const renderData = {
+          nodes,
+          isLoading,
+          hasPreviousPage,
+          hasNextPage,
+          previousPageUrl,
+          nextPageUrl,
+        } as PaginationRenderData<NodesType>;
+
+        const resourcesMarkup = nodes.map((node, index) => children({node, index}));
 
         return (
           <div>
-            <PreviousLink>
-              {isLoading ? (
-                'Loading...'
-              ) : (
-                <span>
-                  <span aria-hidden="true">↑</span> Load previous
-                </span>
-              )}
-            </PreviousLink>
+            {headerControls ? headerControls(renderData) : null}
             {resourcesClassName ? (
               <div
                 aria-label={ariaLabel}
@@ -44,15 +72,21 @@ export function PaginatedResourceSection<NodesType>({
             ) : (
               resourcesMarkup
             )}
-            <NextLink>
-              {isLoading ? (
-                'Loading...'
-              ) : (
-                <span>
-                  Load more <span aria-hidden="true">↓</span>
-                </span>
-              )}
-            </NextLink>
+            {footerControls ? footerControls(renderData) : null}
+            {showNavigation && !headerControls && !footerControls && (
+              <div className="pagination-default">
+                {hasPreviousPage && (
+                  <PreviousLink>
+                    {isLoading ? 'Loading...' : <span>↑ Previous page</span>}
+                  </PreviousLink>
+                )}
+                {hasNextPage && (
+                  <NextLink>
+                    {isLoading ? 'Loading...' : <span>Next page ↓</span>}
+                  </NextLink>
+                )}
+              </div>
+            )}
           </div>
         );
       }}

@@ -1,7 +1,8 @@
 import type {Route} from './+types/collections.all';
 import {useLoaderData} from 'react-router';
-import {getPaginationVariables, Image, Money} from '@shopify/hydrogen';
+import {getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {CollectionPagination} from '~/components/CollectionPagination';
 import {ProductItem} from '~/components/ProductItem';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
@@ -25,15 +26,11 @@ export async function loader(args: Route.LoaderArgs) {
  */
 async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 8,
-  });
-
+  const paginationVariables = getPaginationVariables(request, {pageBy: 25});
   const [{products}] = await Promise.all([
     storefront.query(CATALOG_QUERY, {
-      variables: {...paginationVariables},
+      variables: paginationVariables,
     }),
-    // Add other queries here, so that they are loaded in parallel
   ]);
   return {products};
 }
@@ -56,6 +53,16 @@ export default function Collection() {
       <PaginatedResourceSection<CollectionItemFragment>
         connection={products}
         resourcesClassName="products-grid"
+        showNavigation={false}
+        footerControls={({hasPreviousPage, hasNextPage, previousPageUrl, nextPageUrl}) => (
+          <CollectionPagination
+            hasPreviousPage={hasPreviousPage}
+            hasNextPage={hasNextPage}
+            previousPageUrl={previousPageUrl}
+            nextPageUrl={nextPageUrl}
+            className="collection-pagination--bottom"
+          />
+        )}
       >
         {({node: product, index}) => (
           <ProductItem

@@ -2735,6 +2735,148 @@ button.reset:hover:not(:has(> *)) {
   margin-bottom: 2rem;
 }
 
+/*
+* --------------------------------------------------
+* Collection pagination
+* --------------------------------------------------
+*/
+.collection-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+.collection-header h1 {
+  margin: 0;
+}
+
+.collection-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.collection-pagination .pagination-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.collection-pagination .pagination-button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 2px;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  text-decoration: none;
+  transition:
+    border-color var(--motion-fast) ease-in,
+    background-color var(--motion-fast) ease-in,
+    color var(--motion-fast) ease-in;
+}
+
+.collection-pagination .pagination-button:hover:not(:disabled) {
+  border-color: var(--color-accent-gold);
+  color: var(--color-accent-gold);
+}
+
+.collection-pagination .pagination-button:disabled,
+.collection-pagination .pagination-button--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-muted);
+}
+
+.collection-pagination .pagination-prev,
+.collection-pagination .pagination-next {
+  display: flex;
+  align-items: center;
+}
+
+.collection-pagination .pagination-prev .pagination-button {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.collection-pagination .pagination-next .pagination-button {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.collection-pagination--bottom {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.collection-pagination--bottom .pagination-list {
+  display: inline-flex;
+}
+
+.collection-pagination .pagination-button:focus-visible {
+  outline: 2px solid var(--color-accent-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .collection-header {
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .collection-pagination {
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .collection-pagination .pagination-list {
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    justify-content: center;
+  }
+
+  .collection-pagination .pagination-button {
+    min-width: 44px;
+    height: 44px;
+    font-size: 14px;
+    padding: 0 8px;
+  }
+
+  .collection-pagination--bottom {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .collection-pagination--bottom .pagination-list {
+    justify-content: center;
+  }
+}
+
 .product-item img {
   height: auto;
   width: 100%;

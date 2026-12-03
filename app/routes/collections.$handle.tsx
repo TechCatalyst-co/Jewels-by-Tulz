@@ -1,7 +1,8 @@
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/collections.$handle';
-import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
+import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {CollectionPagination} from '~/components/CollectionPagination';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
@@ -27,33 +28,27 @@ export async function loader(args: Route.LoaderArgs) {
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
   const {storefront} = context;
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 8,
-  });
 
   if (!handle) {
     throw redirect('/collections');
   }
 
-  const [{collection}] = await Promise.all([
+  const paginationVariables = getPaginationVariables(request, {pageBy: 25});
+  const [{collection: firstCollection}] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
       variables: {handle, ...paginationVariables},
-      // Add other queries here, so that they are loaded in parallel
     }),
   ]);
 
-  if (!collection) {
+  if (!firstCollection) {
     throw new Response(`Collection ${handle} not found`, {
       status: 404,
     });
   }
 
-  // The API handle might be localized, so redirect to the localized handle
-  redirectIfHandleIsLocalized(request, {handle, data: collection});
+  redirectIfHandleIsLocalized(request, {handle, data: firstCollection});
 
-  return {
-    collection,
-  };
+  return {collection: firstCollection};
 }
 
 /**
@@ -70,11 +65,23 @@ export default function Collection() {
 
   return (
     <div className="collection">
-      <h1>{collection.title}</h1>
-      <p className="collection-description">{collection.description}</p>
+      <div className="collection-header">
+        <h1>{collection.title}</h1>
+        <p className="collection-description">{collection.description}</p>
+      </div>
       <PaginatedResourceSection<ProductItemFragment>
         connection={collection.products}
         resourcesClassName="products-grid"
+        showNavigation={false}
+        footerControls={({hasPreviousPage, hasNextPage, previousPageUrl, nextPageUrl}) => (
+          <CollectionPagination
+            hasPreviousPage={hasPreviousPage}
+            hasNextPage={hasNextPage}
+            previousPageUrl={previousPageUrl}
+            nextPageUrl={nextPageUrl}
+            className="collection-pagination--bottom"
+          />
+        )}
       >
         {({node: product, index}) => (
           <ProductItem
