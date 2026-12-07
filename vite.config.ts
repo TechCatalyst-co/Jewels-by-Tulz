@@ -1,12 +1,22 @@
 import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
 import {hydrogen} from '@shopify/hydrogen/vite';
-import {oxygen} from '@shopify/mini-oxygen/vite';
 import {reactRouter} from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
+import netlify from '@netlify/vite-plugin';
+import netlifyReactRouter from '@netlify/vite-plugin-react-router';
 
 export default defineConfig({
-  plugins: [tailwindcss(), hydrogen(), oxygen(), reactRouter()],
+  plugins: [
+    tailwindcss(),
+    hydrogen(),
+    reactRouter(),
+    // Render SSR in a Netlify Edge Function (Deno), the runtime Netlify
+    // supports for Hydrogen.
+    netlifyReactRouter({edge: true}),
+    // Emulates Netlify platform features (env vars, edge runtime) in dev.
+    netlify(),
+  ],
   resolve: {
     alias: {
       // Vite's native tsconfig path resolver does not cover JavaScript
@@ -33,6 +43,7 @@ export default defineConfig({
        * @see https://vitejs.dev/config/dep-optimization-options
        */
       include: [
+        'react-dom/server.browser',
         'react-router > set-cookie-parser',
         'react-router > cookie',
         'react-router',
