@@ -1,6 +1,7 @@
 import {Suspense} from 'react';
-import {Await, NavLink} from 'react-router';
-import {FaInstagram, FaFacebook, FaPinterest} from 'react-icons/fa';
+import {Await, NavLink, useFetcher} from 'react-router';
+import {FaInstagram} from 'react-icons/fa';
+import {SiTiktok} from 'react-icons/si';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
 
 interface FooterProps {
@@ -14,6 +15,7 @@ export function Footer({
   header,
   publicStoreDomain,
 }: FooterProps) {
+  const newsletter = useFetcher<{ok: boolean; message: string}>();
   return (
     <Suspense>
       <Await resolve={footerPromise}>
@@ -23,21 +25,6 @@ export function Footer({
               <div className="footer-column">
                 <h3 className="footer-heading">Help &amp; Info</h3>
                 <ul className="footer-link-list">
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Customer Support
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Shipping
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Returns
-                    </button>
-                  </li>
                   <li>
                     <NavLink className="footer-link" to="/contact">
                       Contact Us
@@ -49,24 +36,14 @@ export function Footer({
                     </NavLink>
                   </li>
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
+                    <NavLink className="footer-link" to="/account">
                       Account
-                    </button>
+                    </NavLink>
                   </li>
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Privacy Settings
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
+                    <NavLink className="footer-link" to="/policies/terms-and-privacy">
                       Privacy Policy
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Sitemap
-                    </button>
+                    </NavLink>
                   </li>
                 </ul>
               </div>
@@ -76,14 +53,8 @@ export function Footer({
                 <p className="footer-newsletter-incentive">
                   Subscribe and get 10% off your first order
                 </p>
-                <form
-                  className="footer-newsletter-form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    // TODO: connect newsletter subscription state to the mailing
-                    // list API (capture email, apply 10% discount incentive).
-                  }}
-                >
+                <newsletter.Form className="footer-newsletter-form" method="post" action="/newsletter">
+                  <input type="hidden" name="consent" value="on" />
                   <input
                     type="email"
                     name="email"
@@ -94,10 +65,20 @@ export function Footer({
                   <button
                     type="submit"
                     className="footer-newsletter-button"
+                    disabled={newsletter.state !== 'idle'}
                   >
-                    SUBSCRIBE
+                    {newsletter.state === 'submitting' ? 'SUBSCRIBING…' : 'SUBSCRIBE'}
                   </button>
-                </form>
+                </newsletter.Form>
+                <p className="footer-newsletter-consent">
+                  By subscribing, you agree to receive marketing emails. You can unsubscribe at any time. See our{' '}
+                  <NavLink to="/policies/terms-and-privacy">Privacy Policy</NavLink>.
+                </p>
+                {newsletter.data?.message && (
+                  <p className="footer-newsletter-status" role="status">
+                    {newsletter.data.message}
+                  </p>
+                )}
               </div>
 
               <div className="footer-column">
@@ -113,11 +94,6 @@ export function Footer({
                       About Us
                     </NavLink>
                   </li>
-                  <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Press
-                    </button>
-                  </li>
                 </ul>
               </div>
             </div>
@@ -127,35 +103,23 @@ export function Footer({
                 &copy; {/* TODO: wire dynamic copyright date / legal route */}
                 Jewels by Tulz
               </span>
-              <button
-                type="button"
-                className="footer-terms-link"
-                onClick={(event) => placeholderClick(event)}
-              >
-                Terms and Policies
-              </button>
               <div className="footer-social">
-                <button
-                  type="button"
+                <a
+                  href="https://www.instagram.com/jewelsbytulz/"
                   aria-label="Instagram"
-                  onClick={(event) => placeholderClick(event)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <FaInstagram size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Facebook"
-                  onClick={(event) => placeholderClick(event)}
+                </a>
+                <a
+                  href="https://www.tiktok.com/@jewels.by.tulz?_r=1&_t=ZT-91bY7TsnoHl"
+                  aria-label="TikTok"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <FaFacebook size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Pinterest"
-                  onClick={(event) => placeholderClick(event)}
-                >
-                  <FaPinterest size={18} />
-                </button>
+                  <SiTiktok size={18} />
+                </a>
               </div>
             </div>
           </footer>
@@ -163,9 +127,4 @@ export function Footer({
       </Await>
     </Suspense>
   );
-}
-
-function placeholderClick(event: React.MouseEvent) {
-  event.preventDefault();
-  // TODO: wire up click handler for placeholder link/button
 }
