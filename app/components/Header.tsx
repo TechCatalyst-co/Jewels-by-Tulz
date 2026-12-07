@@ -7,6 +7,7 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
+import {useWishlist} from '~/components/Wishlist';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -265,9 +266,15 @@ function CartBanner() {
 }
 
 function WishlistLink() {
+  const {items, ready} = useWishlist();
   return (
-    <NavLink className="header-icon-link" to="/pages/wishlist" aria-label="Wishlist">
+    <NavLink
+      className="header-icon-link"
+      to="/wishlist"
+      aria-label={ready ? `Wishlist, ${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'Wishlist'}
+    >
       <HeartIcon />
+      {ready && items.length > 0 && <span className="header-cart-count" aria-hidden="true">{items.length}</span>}
     </NavLink>
   );
 }

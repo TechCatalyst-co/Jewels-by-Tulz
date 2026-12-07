@@ -31,7 +31,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           </p>
           <p className="hero-option-a-eyebrow">Because everyone deserves a little luxury.</p>
           <Link className="hero-option-a-cta" to={collectionUrl}>
-            Discover the collection
+            DISCOVER THE COLLECTION
           </Link>
         </div>
         <style>{`
@@ -103,7 +103,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           }
           .hero-option-a .hero-option-a-description {
             color: #fff;
-            font: 400 17px/1.6 var(--font-sans, sans-serif);
+            font: 400 14px/1.6 var(--font-display, Georgia, serif);
             margin: 0;
             text-align: center;
           }

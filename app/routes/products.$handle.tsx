@@ -12,6 +12,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {WishlistButton} from '~/components/Wishlist';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
@@ -102,6 +103,17 @@ export default function Product() {
       <ProductImage image={selectedVariant?.image} />
       <div className="product-main">
         <h1>{title}</h1>
+        <WishlistButton
+          product={{
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            imageUrl: selectedVariant?.image?.url,
+            imageAlt: selectedVariant?.image?.altText,
+            imageWidth: selectedVariant?.image?.width,
+            imageHeight: selectedVariant?.image?.height,
+          }}
+        />
         <ProductPrice
           price={selectedVariant?.price}
           compareAtPrice={selectedVariant?.compareAtPrice}

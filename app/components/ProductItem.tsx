@@ -6,6 +6,7 @@ import type {
   RecommendedProductFragment,
 } from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
+import {WishlistButton} from '~/components/Wishlist';
 
 export function ProductItem({
   product,
@@ -20,25 +21,37 @@ export function ProductItem({
   const variantUrl = useVariantUrl(product.handle);
   const image = product.featuredImage;
   return (
-    <Link
-      className="product-item"
-      key={product.id}
-      prefetch="intent"
-      to={variantUrl}
-    >
-      {image && (
-        <Image
-          alt={image.altText || product.title}
-          aspectRatio="1/1"
-          data={image}
-          loading={loading}
-          sizes="(min-width: 45em) 400px, 100vw"
+    <div className="product-item" key={product.id}>
+      <div className="product-item-image-wrap">
+        <Link prefetch="intent" to={variantUrl} aria-label={product.title}>
+          {image && (
+            <Image
+              alt={image.altText || product.title}
+              aspectRatio="1/1"
+              data={image}
+              loading={loading}
+              sizes="(min-width: 45em) 400px, 100vw"
+            />
+          )}
+        </Link>
+        <WishlistButton
+          product={{
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            imageUrl: image?.url,
+            imageAlt: image?.altText,
+            imageWidth: image?.width,
+            imageHeight: image?.height,
+          }}
         />
-      )}
-      <h4>{product.title}</h4>
-      <small>
-        <Money data={product.priceRange.minVariantPrice} />
-      </small>
-    </Link>
+      </div>
+      <Link prefetch="intent" to={variantUrl}>
+        <h4>{product.title}</h4>
+        <small>
+          <Money data={product.priceRange.minVariantPrice} />
+        </small>
+      </Link>
+    </div>
   );
 }

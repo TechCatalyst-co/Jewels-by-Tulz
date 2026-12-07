@@ -1474,13 +1474,14 @@ button.reset:hover:not(:has(> *)) {
 
 .hero-option-a-description {
   color: var(--color-text-muted);
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   line-height: 1.7;
   margin: 0;
   max-width: 100%;
   width: 100%;
   align-self: center;
   text-align: center;
+  font-size: 10px;
 }
 
 .hero-option-a-cta {
@@ -3166,6 +3167,92 @@ button.reset:hover:not(:has(> *)) {
 .product-item img {
   height: auto;
   width: 100%;
+}
+
+.product-item > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-item-image-wrap {
+  position: relative;
+}
+
+.wishlist-button {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(26, 29, 26, 0.18);
+  border-radius: 50%;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: inline-flex;
+  height: 42px;
+  justify-content: center;
+  padding: 0;
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  width: 42px;
+}
+
+.product-item-image-wrap > .wishlist-button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 1;
+}
+
+.product-main > .wishlist-button {
+  margin: 0 0 1rem;
+}
+
+.wishlist-heart {
+  fill: transparent;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  transition: fill 150ms ease;
+  width: 21px;
+}
+
+.wishlist-button[aria-pressed='true'] {
+  color: #a63d4b;
+}
+
+.wishlist-button[aria-pressed='true'] .wishlist-heart {
+  fill: currentColor;
+}
+
+.wishlist-button:hover:not(:disabled) {
+  background: #fff;
+  transform: scale(1.06);
+}
+
+.wishlist-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.wishlist-page {
+  margin: 0 auto;
+  max-width: 1320px;
+  padding: 2rem clamp(1rem, 5vw, 4rem);
+}
+
+.wishlist-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+}
+
+.wishlist-grid img {
+  height: auto;
+  width: 100%;
+}
+
+.wishlist-grid a {
+  text-decoration: none;
 }
 
 /*
