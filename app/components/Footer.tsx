@@ -39,9 +39,9 @@ export function Footer({
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
+                    <NavLink className="footer-link" to="/contact">
                       Contact Us
-                    </button>
+                    </NavLink>
                   </li>
                   <li>
                     <NavLink className="footer-link" to="/faq">
@@ -104,14 +104,14 @@ export function Footer({
                 <h3 className="footer-heading">Contact</h3>
                 <ul className="footer-link-list">
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
-                      Store Hours
-                    </button>
+                    <NavLink className="footer-link" to="/contact">
+                      Contact Us
+                    </NavLink>
                   </li>
                   <li>
-                    <button type="button" onClick={(event) => placeholderClick(event)}>
+                    <NavLink className="footer-link" to="/about">
                       About Us
-                    </button>
+                    </NavLink>
                   </li>
                   <li>
                     <button type="button" onClick={(event) => placeholderClick(event)}>
