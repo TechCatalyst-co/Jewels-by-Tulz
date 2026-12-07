@@ -1,21 +1,27 @@
+import {Link} from 'react-router';
+
 const categories = [
   {
     name: 'Necklaces',
+    href: '/collections/necklaces',
     image: '/featured-fine-inspired.jpg',
     imageAlt: 'Delicate gold necklaces worn in layers',
   },
   {
     name: 'Earrings',
+    href: '/collections/earrings',
     image: '/category-earrings.jpg',
     imageAlt: 'Pair of gold and diamond stud earrings',
   },
   {
     name: 'Bracelets',
+    href: '/collections/bracelets',
     image: '/featured-fine-jewelry.jpg',
     imageAlt: 'Polished gold bracelet worn on the wrist',
   },
   {
     name: 'Rings',
+    href: '/collections/rings',
     image: '/category-rings.jpg',
     imageAlt: 'Gold ring worn on a hand',
   },
@@ -31,15 +37,22 @@ export function FeaturedCategories() {
         <div className="featured-categories-grid">
           {categories.map((category) => (
             <article className="featured-category" key={category.name}>
-              <div className="featured-category-image-wrap">
-                <img
-                  className="featured-category-image"
-                  src={category.image}
-                  alt={category.imageAlt}
-                  loading="lazy"
-                />
-              </div>
-              <h3>{category.name}</h3>
+              <Link
+                className="featured-category-link"
+                to={category.href}
+                prefetch="intent"
+                aria-label={`Shop ${category.name}`}
+              >
+                <div className="featured-category-image-wrap">
+                  <img
+                    className="featured-category-image"
+                    src={category.image}
+                    alt={category.imageAlt}
+                    loading="lazy"
+                  />
+                </div>
+                <h3>{category.name}</h3>
+              </Link>
             </article>
           ))}
         </div>

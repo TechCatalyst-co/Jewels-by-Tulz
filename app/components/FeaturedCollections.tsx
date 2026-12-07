@@ -3,14 +3,14 @@ import {Link} from 'react-router';
 const collections = [
   {
     name: 'Jewels by Tulz',
-    href: '/collections/jewels-by-tulz',
+    href: '/collections/fine-jewelry',
     image: '/featured-fine-jewelry.jpg',
     imageAlt: 'Close-up of a gold bracelet styled on a model',
     callToAction: 'Explore fine jewelry',
   },
   {
     name: 'Jewels by Tulz Too',
-    href: '/collections/jewels-by-tulz-too',
+    href: '/collections/fine-inspired-jewelry',
     image: '/featured-fine-inspired.jpg',
     imageAlt: 'Close-up of layered delicate gold necklaces',
     callToAction: 'Explore the fine-inspired jewelry',
