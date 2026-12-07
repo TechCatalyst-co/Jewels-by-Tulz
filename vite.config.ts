@@ -14,8 +14,13 @@ export default defineConfig({
     // Render SSR in a Netlify Edge Function (Deno), the runtime Netlify
     // supports for Hydrogen.
     netlifyReactRouter({edge: true}),
-    // Emulates Netlify platform features (env vars, edge runtime) in dev.
-    netlify(),
+    // Emulates Netlify platform features (env vars, headers, redirects) in
+    // dev. Edge-function emulation is off: in dev the storefront renders
+    // through Vite, the project has no edge functions of its own, and the
+    // emulator's Deno launcher breaks on Deno 2.9+ ("unexpected argument
+    // '--allow-scripts'"). Production SSR still deploys as an edge function
+    // via netlifyReactRouter above.
+    netlify({edgeFunctions: {enabled: false}}),
   ],
   resolve: {
     alias: {
