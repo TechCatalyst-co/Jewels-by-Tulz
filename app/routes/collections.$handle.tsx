@@ -81,7 +81,9 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const paginationVariables = getPaginationVariables(request, {pageBy: 25});
   const activeFilters = getCollectionFilters(url.searchParams);
   const sort = getCollectionSort(url.searchParams);
-  const [{collection: firstCollection}] = await Promise.all([
+  // The sizing scan walks the whole collection, so start it alongside the
+  // main query instead of after it.
+  const [{collection: firstCollection}, sizingData] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
       variables: {
         handle,
@@ -91,6 +93,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
         reverse: sort.reverse,
       },
     }),
+    loadCollectionSizingData(storefront, handle),
   ]);
 
   if (!firstCollection) {
@@ -107,7 +110,6 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
       );
     }),
   );
-  const sizingData = await loadCollectionSizingData(storefront, handle);
   const productTypes =
     hasProductTypeFacet || /^(rings?|chains?|necklaces?)$/i.test(firstCollection.title.trim())
       ? []
@@ -221,7 +223,10 @@ async function loadCollectionSizingData(
   while (true) {
     const {collection} = await storefront.query(COLLECTION_SIZING_DATA_QUERY, {
       cache: storefront.CacheLong(),
-      variables: {handle, first: 10, after},
+      // 250 is the Storefront API maximum. Smaller pages turn large
+      // collections (fine-jewelry has ~1,000 products) into ~100 sequential
+      // requests and a 25+ second page load on a cold cache.
+      variables: {handle, first: 250, after},
     });
     if (!collection) break;
 
