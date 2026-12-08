@@ -67,22 +67,24 @@ export default async function handler(
     }
 
     /**
-     * React Router answers a route-discovery request (/__manifest) with a
-     * 204 + `X-Remix-Reload-Document` when the browser's build version
-     * doesn't match the server's. Netlify's CDN was caching that 204 and
-     * serving it to up-to-date browsers too, so they could never discover
-     * routes like /account/login ("No route matches URL") until a full
-     * refresh. Never cache the 204; the normal 200 manifest responses stay
-     * cacheable because they are keyed by version.
+     * Never cache React Router's route-discovery responses (/__manifest).
+     * By default they're `public, max-age=31536000, immutable`. On Netlify
+     * a wrong answer got cached (a 204 "reload" response, and a manifest for
+     * /account served for /account/login), and because it was immutable the
+     * browser kept it for a year: client-side navigation to /account/login
+     * then failed with "No route matches URL" or "No result found for
+     * routeId routes/$" until a full refresh. These are tiny JSON requests,
+     * so always asking the edge function is cheap and always correct.
      */
-    if (
-      response.status === 204 &&
-      new URL(request.url).pathname === '/__manifest'
-    ) {
+    if (new URL(request.url).pathname === '/__manifest') {
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'no-store');
       headers.set('Netlify-CDN-Cache-Control', 'no-store');
-      response = new Response(null, {status: 204, headers});
+      response = new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     }
 
     if (hydrogenContext.session.isPending) {
