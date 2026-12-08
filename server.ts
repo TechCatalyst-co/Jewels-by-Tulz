@@ -66,6 +66,25 @@ export default async function handler(
       });
     }
 
+    /**
+     * React Router answers a route-discovery request (/__manifest) with a
+     * 204 + `X-Remix-Reload-Document` when the browser's build version
+     * doesn't match the server's. Netlify's CDN was caching that 204 and
+     * serving it to up-to-date browsers too, so they could never discover
+     * routes like /account/login ("No route matches URL") until a full
+     * refresh. Never cache the 204; the normal 200 manifest responses stay
+     * cacheable because they are keyed by version.
+     */
+    if (
+      response.status === 204 &&
+      new URL(request.url).pathname === '/__manifest'
+    ) {
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'no-store');
+      headers.set('Netlify-CDN-Cache-Control', 'no-store');
+      response = new Response(null, {status: 204, headers});
+    }
+
     if (hydrogenContext.session.isPending) {
       response.headers.set(
         'Set-Cookie',
