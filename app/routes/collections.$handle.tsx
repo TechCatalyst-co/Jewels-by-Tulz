@@ -27,7 +27,9 @@ export const meta: Route.MetaFunction = ({data, matches, location}) => {
   const isVariantUrl = location.search.length > 1;
   return seoMeta({
     matches,
-    title: collection.seo?.title || `${collection.title} Jewelry`,
+    title:
+      collection.seo?.title ||
+      (/jewel/i.test(collection.title) ? collection.title : `${collection.title} Jewelry`),
     description:
       collection.seo?.description ||
       collection.description ||

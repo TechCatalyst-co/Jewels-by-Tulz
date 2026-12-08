@@ -56,7 +56,12 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
         url: `${origin}${path}`,
         image: images,
         sku: variant?.sku || undefined,
-        brand: {'@type': 'Brand', name: product.vendor || SITE.name},
+        // Shopify defaults the vendor to the store name ("My Store") until it's set.
+        brand: {
+          '@type': 'Brand',
+          name:
+            product.vendor && product.vendor !== 'My Store' ? product.vendor : SITE.name,
+        },
         ...(product.productType ? {category: product.productType} : {}),
         ...(variant
           ? {

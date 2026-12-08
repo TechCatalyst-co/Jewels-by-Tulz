@@ -180,7 +180,6 @@ export function HeaderMenu({
           </NavLink>
         );
       })}
-      <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
     </nav>
   );
 }
