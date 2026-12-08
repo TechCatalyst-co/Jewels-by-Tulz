@@ -143,7 +143,6 @@ export function HeaderMenu({
         <>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
@@ -152,7 +151,6 @@ export function HeaderMenu({
       {viewport === 'desktop' && <>
         <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/faq">FAQ</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
         {shopMenu}
@@ -180,6 +178,7 @@ export function HeaderMenu({
           </NavLink>
         );
       })}
+      <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
     </nav>
   );
 }
