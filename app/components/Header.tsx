@@ -143,7 +143,11 @@ export function HeaderMenu({
         <>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
+<<<<<<< Updated upstream
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
+=======
+          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
+>>>>>>> Stashed changes
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
@@ -152,13 +156,17 @@ export function HeaderMenu({
       {viewport === 'desktop' && <>
         <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
+<<<<<<< Updated upstream
         <NavLink className="header-menu-item" end prefetch="intent" to="/faq">FAQ</NavLink>
+=======
+        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
+>>>>>>> Stashed changes
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
         {shopMenu}
       </>}
       {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (['contact', 'catalog', 'home', 'jewels by tulz', 'jewels by tulz too', 'fine-inspired jewelry', 'fine jewelry', 'shop'].includes(item.title.toLowerCase())) return null;
+        if (['contact', 'catalog', 'home', 'jewels by tulz', 'jewels by tulz too', 'fine-inspired jewelry', 'fine jewelry', 'shop', 'faq'].includes(item.title.toLowerCase())) return null;
         const itemUrl = item.url;
         if (typeof itemUrl !== 'string' || itemUrl.length === 0) return null;
 
@@ -180,6 +188,7 @@ export function HeaderMenu({
           </NavLink>
         );
       })}
+      <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
     </nav>
   );
 }
