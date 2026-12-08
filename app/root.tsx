@@ -17,6 +17,7 @@ import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
+import {seoMeta} from '~/lib/seo';
 import {WishlistProvider} from './components/Wishlist';
 
 export type RootLoader = typeof loader;
@@ -70,6 +71,10 @@ export function links() {
   ];
 }
 
+/** Fallback tags for routes that don't define their own `meta`. */
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Fine Jewelry for Every Day'});
+
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
@@ -83,6 +88,9 @@ export async function loader(args: Route.LoaderArgs) {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    /** Absolute origin used to build canonical, Open Graph and JSON-LD URLs. */
+    siteUrl: new URL(args.request.url).origin.replace(/^http:\/\/(?!localhost|127\.)/, 'https://'),
+    logoUrl: favicon,
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,

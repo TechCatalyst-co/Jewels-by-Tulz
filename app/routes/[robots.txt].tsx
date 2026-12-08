@@ -14,6 +14,23 @@ export function loader({request}: Route.LoaderArgs) {
   });
 }
 
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Bingbot',
+  'CCBot',
+  'meta-externalagent',
+  'DuckAssistBot',
+];
+
 function robotsTxtData({url}: {url?: string}) {
   const sitemapUrl = url ? `${url}/sitemap.xml` : undefined;
 
@@ -28,6 +45,12 @@ Disallow: /account
 Disallow: /search
 Allow: /search/
 Disallow: /search/?*
+
+# AI search and assistant crawlers: allowed so the store can be cited in
+# ChatGPT, Claude, Perplexity, Gemini and Copilot answers. Each named group
+# replaces the "*" group for that bot, so the same private-path rules repeat.
+${AI_CRAWLERS.map((bot) => `User-agent: ${bot}`).join('\n')}
+${generalDisallowRules({sitemapUrl})}
 
 User-agent: Nutch
 Disallow: /
@@ -55,6 +78,8 @@ Crawl-delay: 1
 function generalDisallowRules({sitemapUrl}: {sitemapUrl?: string}) {
   return `Disallow: /cart
 Disallow: /account
+Disallow: /wishlist
+Disallow: /discount/
 Disallow: /collections/*sort_by*
 Disallow: /*/collections/*sort_by*
 Disallow: /collections/*+*
@@ -70,7 +95,6 @@ Disallow: /blogs/*%2b*
 Disallow: /*/blogs/*+*
 Disallow: /*/blogs/*%2B*
 Disallow: /*/blogs/*%2b*
-Disallow: /policies/
 Disallow: /search
 Allow: /search/
 Disallow: /search/?*

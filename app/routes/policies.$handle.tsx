@@ -1,14 +1,22 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {seoMeta} from '~/lib/seo';
 
 type SelectedPolicies = keyof Pick<
   Shop,
   'privacyPolicy' | 'shippingPolicy' | 'termsOfService' | 'refundPolicy'
 >;
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `${data?.policy.title ?? ''}`}];
+export const meta: Route.MetaFunction = ({data, matches}) => {
+  const policy = data?.policy;
+  if (!policy) return seoMeta({matches, title: 'Policy not found', noindex: true});
+  return seoMeta({
+    matches,
+    title: policy.title,
+    description: policy.body,
+    path: `/policies/${policy.handle}`,
+  });
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {

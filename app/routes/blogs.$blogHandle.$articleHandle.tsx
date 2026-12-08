@@ -2,9 +2,40 @@ import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
 import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {cleanDescription, getOrigin, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `${data?.article.title ?? ''} article`}];
+export const meta: Route.MetaFunction = ({data, matches, params}) => {
+  const article = data?.article;
+  if (!article) return seoMeta({matches, title: 'Article not found', noindex: true});
+  const origin = getOrigin(matches);
+  const path = `/blogs/${params.blogHandle}/${article.handle}`;
+  const description = article.seo?.description || article.contentHtml;
+  return seoMeta({
+    matches,
+    title: article.seo?.title || article.title,
+    description,
+    path,
+    image: article.image?.url,
+    imageAlt: article.image?.altText ?? article.title,
+    type: 'article',
+    extra: [{property: 'article:published_time', content: article.publishedAt}],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: cleanDescription(description, 300),
+        url: `${origin}${path}`,
+        mainEntityOfPage: `${origin}${path}`,
+        datePublished: article.publishedAt,
+        ...(article.image?.url ? {image: article.image.url} : {}),
+        ...(article.author?.name
+          ? {author: {'@type': 'Person', name: article.author.name}}
+          : {}),
+        publisher: {'@id': `${origin}/#organization`},
+      },
+    ],
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

@@ -1,12 +1,15 @@
 import {Link} from 'react-router';
+import {seoMeta} from '~/lib/seo';
+import type {Route} from './+types/policies.terms-and-privacy';
 
-export const meta = () => [
-  {title: 'Terms of Service and Privacy Policy'},
-  {
-    name: 'description',
-    content: 'General terms for using the Jewels by Tulz online storefront and information about privacy.',
-  },
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    matches,
+    title: 'Terms of Service and Privacy Policy',
+    description:
+      'General terms for using the Jewels by Tulz online storefront and information about privacy.',
+    path: '/policies/terms-and-privacy',
+  });
 
 export default function TermsAndPrivacy() {
   return (

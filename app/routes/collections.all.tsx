@@ -5,10 +5,18 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {CollectionPagination} from '~/components/CollectionPagination';
 import {ProductItem} from '~/components/ProductItem';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
+import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Products'}];
-};
+export const meta: Route.MetaFunction = ({matches, location}) =>
+  seoMeta({
+    matches,
+    title: 'Shop All Jewelry',
+    description:
+      'Shop all Jewels by Tulz jewelry: rings, necklaces, chains, earrings and bracelets in fine gold, diamonds and gemstones, plus Jewels by Tulz Too gold-layered pieces.',
+    path: '/collections/all',
+    noindex: location.search.length > 1,
+    jsonLd: [breadcrumbJsonLd(getOrigin(matches), [{name: 'Shop', path: '/collections/all'}])],
+  });
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

@@ -6,10 +6,10 @@ import type {
   OrderQuery,
 } from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Order ${data?.order?.name}`}];
-};
+export const meta: Route.MetaFunction = ({data, matches}) =>
+  seoMeta({matches, title: `Order ${data?.order?.name ?? ''}`, noindex: true});
 
 export async function loader({params, context}: Route.LoaderArgs) {
   const {customerAccount} = context;

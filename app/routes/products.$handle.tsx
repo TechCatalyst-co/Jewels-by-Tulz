@@ -13,15 +13,73 @@ import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {WishlistButton} from '~/components/Wishlist';
+import {breadcrumbJsonLd, cleanDescription, getOrigin, seoMeta, SITE} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [
-    {title: `${data?.product.title ?? ''}`},
-    {
-      rel: 'canonical',
-      href: `/products/${data?.product.handle}`,
-    },
-  ];
+export const meta: Route.MetaFunction = ({data, matches}) => {
+  const product = data?.product;
+  if (!product) return seoMeta({matches, title: 'Product not found', noindex: true});
+  const origin = getOrigin(matches);
+  const path = `/products/${product.handle}`;
+  const variant = product.selectedOrFirstAvailableVariant;
+  const image = variant?.image ?? product.featuredImage;
+  const description =
+    product.seo?.description || product.description || `${product.title} from ${SITE.name}.`;
+  const images = [product.featuredImage?.url, ...product.images.nodes.map((i) => i.url)]
+    .filter((u, i, arr): u is string => Boolean(u) && arr.indexOf(u) === i)
+    .slice(0, 8);
+
+  return seoMeta({
+    matches,
+    title: product.seo?.title || product.title,
+    description,
+    path,
+    image: image?.url,
+    imageAlt: image?.altText ?? product.title,
+    type: 'product',
+    extra: variant
+      ? [
+          {property: 'product:price:amount', content: variant.price.amount},
+          {property: 'product:price:currency', content: variant.price.currencyCode},
+          {
+            property: 'product:availability',
+            content: variant.availableForSale ? 'in stock' : 'out of stock',
+          },
+        ]
+      : [],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        '@id': `${origin}${path}#product`,
+        name: product.title,
+        description: cleanDescription(product.description, 5000),
+        url: `${origin}${path}`,
+        image: images,
+        sku: variant?.sku || undefined,
+        brand: {'@type': 'Brand', name: product.vendor || SITE.name},
+        ...(product.productType ? {category: product.productType} : {}),
+        ...(variant
+          ? {
+              offers: {
+                '@type': 'Offer',
+                url: `${origin}${path}`,
+                price: variant.price.amount,
+                priceCurrency: variant.price.currencyCode,
+                availability: variant.availableForSale
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/OutOfStock',
+                itemCondition: 'https://schema.org/NewCondition',
+                seller: {'@id': `${origin}/#organization`},
+              },
+            }
+          : {}),
+      },
+      breadcrumbJsonLd(origin, [
+        {name: 'Shop', path: '/collections/all'},
+        {name: product.title, path},
+      ]),
+    ],
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -196,6 +254,18 @@ const PRODUCT_FRAGMENT = `#graphql
     handle
     descriptionHtml
     description
+    productType
+    featuredImage {
+      url
+      altText
+      width
+      height
+    }
+    images(first: 8) {
+      nodes {
+        url
+      }
+    }
     encodedVariantExistence
     encodedVariantAvailability
     options {

@@ -23,15 +23,15 @@ import type {
   OrderItemFragment,
 } from 'customer-accountapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {seoMeta} from '~/lib/seo';
 
 type OrdersLoaderData = {
   customer: CustomerOrdersFragment;
   filters: OrderFilterParams;
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Orders'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Orders', noindex: true});
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const {customerAccount} = context;

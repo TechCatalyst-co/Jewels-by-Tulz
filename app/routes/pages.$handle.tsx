@@ -1,9 +1,17 @@
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `${data?.page.title ?? ''}`}];
+export const meta: Route.MetaFunction = ({data, matches}) => {
+  const page = data?.page;
+  if (!page) return seoMeta({matches, title: 'Page not found', noindex: true});
+  return seoMeta({
+    matches,
+    title: page.seo?.title || page.title,
+    description: page.seo?.description,
+    path: `/pages/${page.handle}`,
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

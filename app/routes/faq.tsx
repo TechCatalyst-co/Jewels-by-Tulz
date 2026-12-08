@@ -1,15 +1,115 @@
 import type {Route} from './+types/faq';
 import {useState} from 'react';
 import {Link} from 'react-router';
+import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Frequently Asked Questions | Jewels by Tulz'},
+type FaqSection = {
+  id: string;
+  heading: string;
+  items: Array<{question: string; answer: string}>;
+};
+
+/**
+ * Single source of truth for the FAQ. Rendered on the page and emitted as
+ * FAQPage structured data, so search engines and AI assistants see the same
+ * answers customers do.
+ */
+const FAQ_SECTIONS: FaqSection[] = [
   {
-    name: 'description',
-    content:
-      'Shipping, jewelry care, sizing, and returns — answers to the most common questions about Jewels by Tulz.',
+    id: 'shipping',
+    heading: 'Shipping & Delivery',
+    items: [
+      {
+        question: 'How long will it take for my order to arrive?',
+        answer:
+          'Standard domestic orders typically ship within 1 to 3 business days and arrive within 3 to 5 business days. Expedited shipping options are available at checkout.',
+      },
+      {
+        question: 'Do you ship internationally?',
+        answer:
+          'Yes, we ship worldwide. International shipping rates and delivery times vary by destination and are calculated at checkout.',
+      },
+      {
+        question: 'Can I track my order?',
+        answer:
+          'Once your order ships, you will receive a confirmation email containing your tracking number and a link to monitor your shipment’s progress.',
+      },
+    ],
+  },
+  {
+    id: 'care',
+    heading: 'Jewelry Care & Materials',
+    items: [
+      {
+        question: 'What metals and materials do you use?',
+        answer:
+          'Our pieces are crafted using high-quality, ethically sourced materials, including 14k solid gold, gold-filled, sterling silver, and lab-grown or natural gemstones. Each product page details the specific materials used.',
+      },
+      {
+        question: 'How should I care for my jewelry?',
+        answer:
+          'To maintain your jewelry’s shine, we recommend removing pieces before swimming, exercising, or applying lotions and perfumes. Store them in a dry jewelry box or pouch when not in use.',
+      },
+    ],
+  },
+  {
+    id: 'sizing',
+    heading: 'Sizing & Customization',
+    items: [
+      {
+        question: 'How do I find my ring size?',
+        answer:
+          'You can check our downloadable Ring Sizing Guide on our site, or visit a local jeweler for a professional measurement. Most of our rings are available in standard whole and half sizes.',
+      },
+      {
+        question: 'Do you offer custom designs or engravings?',
+        answer:
+          'Yes! We offer custom engraving on select pieces. For bespoke or custom design inquiries, please contact our support team directly.',
+      },
+    ],
+  },
+  {
+    id: 'returns',
+    heading: 'Returns & Exchanges',
+    items: [
+      {
+        question: 'What is your return policy?',
+        answer:
+          'We accept unworn, undamaged items in their original packaging within 30 days of delivery for a full refund or exchange. Customized and personalized items are final sale.',
+      },
+      {
+        question: 'How do I start a return?',
+        answer:
+          'Visit our online returns portal to generate a prepaid shipping label and initiate your return or exchange request.',
+      },
+    ],
   },
 ];
+
+export const meta: Route.MetaFunction = ({matches}) => {
+  const origin = getOrigin(matches);
+  return seoMeta({
+    matches,
+    title: 'Frequently Asked Questions',
+    description:
+      'Shipping, jewelry care, materials, ring sizing, custom designs and returns: answers to the most common questions about Jewels by Tulz.',
+    path: '/faq',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ_SECTIONS.flatMap((section) =>
+          section.items.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {'@type': 'Answer', text: item.answer},
+          })),
+        ),
+      },
+      breadcrumbJsonLd(origin, [{name: 'FAQ', path: '/faq'}]),
+    ],
+  });
+};
 
 function FAQItem({
   id,
@@ -37,11 +137,7 @@ function FAQItem({
           {open ? '▲' : '▼'}
         </span>
       </button>
-      <div
-        className="faq-answer"
-        id={`${id}-answer`}
-        hidden={!open}
-      >
+      <div className="faq-answer" id={`${id}-answer`} hidden={!open}>
         <p>{answer}</p>
       </div>
     </div>
@@ -63,136 +159,32 @@ export default function Faq() {
         </div>
       </header>
 
-      <section className="faq-section" aria-labelledby="faq-shipping-heading">
-        <div className="faq-section-copy">
-          <h2 id="faq-shipping-heading">Shipping &amp; Delivery</h2>
-          <div className="faq-qa-list">
-            <FAQItem
-              id="faq-shipping-1"
-              question="How long will it take for my order to arrive?"
-              answer={
-                <>
-                  Standard domestic orders typically ship within 1 to 3 business days and arrive within
-                  3 to 5 business days. Expedited shipping options are available at checkout.
-                </>
-              }
-            />
-            <FAQItem
-              id="faq-shipping-2"
-              question="Do you ship internationally?"
-              answer={
-                <>
-                  Yes, we ship worldwide. International shipping rates and delivery times vary by
-                  destination and are calculated at checkout.
-                </>
-              }
-            />
-            <FAQItem
-              id="faq-shipping-3"
-              question="Can I track my order?"
-              answer={
-                <>
-                  Once your order ships, you will receive a confirmation email containing your tracking
-                  number and a link to monitor your shipment&rsquo;s progress.
-                </>
-              }
-            />
+      {FAQ_SECTIONS.map((section) => (
+        <section
+          key={section.id}
+          className="faq-section"
+          aria-labelledby={`faq-${section.id}-heading`}
+        >
+          <div className="faq-section-copy">
+            <h2 id={`faq-${section.id}-heading`}>{section.heading}</h2>
+            <div className="faq-qa-list">
+              {section.items.map((item, i) => (
+                <FAQItem
+                  key={item.question}
+                  id={`faq-${section.id}-${i + 1}`}
+                  question={item.question}
+                  answer={item.answer}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="faq-section" aria-labelledby="faq-care-heading">
-        <div className="faq-section-copy">
-          <h2 id="faq-care-heading">Jewelry Care &amp; Materials</h2>
-          <div className="faq-qa-list">
-            <FAQItem
-              id="faq-care-1"
-              question="What metals and materials do you use?"
-              answer={
-                <>
-                  Our pieces are crafted using high-quality, ethically sourced materials, including
-                  14k solid gold, gold-filled, sterling silver, and lab-grown or natural gemstones.
-                  Each product page details the specific materials used.
-                </>
-              }
-            />
-            <FAQItem
-              id="faq-care-2"
-              question="How should I care for my jewelry?"
-              answer={
-                <>
-                  To maintain your jewelry&rsquo;s shine, we recommend removing pieces before swimming,
-                  exercising, or applying lotions and perfumes. Store them in a dry jewelry box or pouch
-                  when not in use.
-                </>
-              }
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="faq-section" aria-labelledby="faq-sizing-heading">
-        <div className="faq-section-copy">
-          <h2 id="faq-sizing-heading">Sizing &amp; Customization</h2>
-          <div className="faq-qa-list">
-            <FAQItem
-              id="faq-sizing-1"
-              question="How do I find my ring size?"
-              answer={
-                <>
-                  You can check our downloadable Ring Sizing Guide on our site, or visit a local jeweler
-                  for a professional measurement. Most of our rings are available in standard whole and
-                  half sizes.
-                </>
-              }
-            />
-            <FAQItem
-              id="faq-sizing-2"
-              question="Do you offer custom designs or engravings?"
-              answer={
-                <>
-                  Yes! We offer custom engraving on select pieces. For bespoke or custom design
-                  inquiries, please contact our support team directly.
-                </>
-              }
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="faq-section" aria-labelledby="faq-returns-heading">
-        <div className="faq-section-copy">
-          <h2 id="faq-returns-heading">Returns &amp; Exchanges</h2>
-          <div className="faq-qa-list">
-            <FAQItem
-              id="faq-returns-1"
-              question="What is your return policy?"
-              answer={
-                <>
-                  We accept unworn, undamaged items in their original packaging within 30 days of
-                  delivery for a full refund or exchange. Customized and personalized items are final
-                  sale.
-                </>
-              }
-            />
-            <FAQItem
-              id="faq-returns-2"
-              question="How do I start a return?"
-              answer={
-                <>
-                  Visit our online returns portal to generate a prepaid shipping label and initiate your
-                  return or exchange request.
-                </>
-              }
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      ))}
 
       <div className="faq-closeout">
-        <button className="faq-contact-button" type="button">
+        <Link className="faq-contact-button" to="/contact">
           Contact Us
-        </button>
+        </Link>
       </div>
     </article>
   );

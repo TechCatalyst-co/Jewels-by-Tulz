@@ -15,9 +15,42 @@ import {
   getClearFiltersUrl,
 } from '~/components/CollectionFilters';
 import type {ProductItemFragment} from 'storefrontapi.generated';
+import {breadcrumbJsonLd, cleanDescription, getOrigin, seoMeta, SITE} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `${data?.collection.title ?? ''} Collection`}];
+export const meta: Route.MetaFunction = ({data, matches, location}) => {
+  const collection = data?.collection;
+  if (!collection) return seoMeta({matches, title: 'Collection not found', noindex: true});
+  const origin = getOrigin(matches);
+  const path = `/collections/${collection.handle}`;
+  // Filtered, sorted and paginated variants are thin duplicates of the base
+  // collection: keep them out of the index but let crawlers follow links.
+  const isVariantUrl = location.search.length > 1;
+  return seoMeta({
+    matches,
+    title: collection.seo?.title || `${collection.title} Jewelry`,
+    description:
+      collection.seo?.description ||
+      collection.description ||
+      `Shop ${collection.title.toLowerCase()} from ${SITE.name}, a third-generation fine jeweler.`,
+    path,
+    image: collection.image?.url,
+    imageAlt: collection.image?.altText ?? collection.title,
+    noindex: isVariantUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: collection.title,
+        url: `${origin}${path}`,
+        description: cleanDescription(collection.description, 500),
+        isPartOf: {'@id': `${origin}/#website`},
+      },
+      breadcrumbJsonLd(origin, [
+        {name: 'Collections', path: '/collections'},
+        {name: collection.title, path},
+      ]),
+    ],
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -655,6 +688,14 @@ const COLLECTION_QUERY = `#graphql
       handle
       title
       description
+      seo {
+        title
+        description
+      }
+      image {
+        url
+        altText
+      }
       products(
         first: $first,
         last: $last,

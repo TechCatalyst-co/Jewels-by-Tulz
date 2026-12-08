@@ -9,15 +9,15 @@ import {
   useOutletContext,
 } from 'react-router';
 import type {Route} from './+types/account.profile';
+import {seoMeta} from '~/lib/seo';
 
 export type ActionResponse = {
   error: string | null;
   customer: CustomerFragment | null;
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Profile'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Profile', noindex: true});
 
 export async function loader({context}: Route.LoaderArgs) {
   await context.customerAccount.handleAuthStatus();

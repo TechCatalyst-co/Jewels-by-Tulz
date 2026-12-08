@@ -3,10 +3,10 @@ import type {Route} from './+types/cart';
 import type {CartQueryDataReturn} from '@shopify/hydrogen';
 import {CartForm} from '@shopify/hydrogen';
 import {CartMain} from '~/components/CartMain';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Cart'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Cart', noindex: true});
 
 export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;
 

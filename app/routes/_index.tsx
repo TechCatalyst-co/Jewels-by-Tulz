@@ -10,16 +10,21 @@ import {FeaturedCollections} from '~/components/FeaturedCollections';
 import {FeaturedCategories} from '~/components/FeaturedCategories';
 import { HeroOptionA } from '~/components/HeroOptionA';
 import { HeroOptionB } from '~/components/HeroOptionB';
+import {getOrigin, seoMeta, siteJsonLd, SITE} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    {title: 'Jewels by Tulz | Fine Jewelry for Every Day'},
-    {
-      name: 'description',
-      content:
-        'Discover thoughtfully designed jewelry made to be worn, loved, and lived in.',
-    },
-  ];
+export const meta: Route.MetaFunction = ({matches}) => {
+  const origin = getOrigin(matches);
+  const root = matches.find((m) => m?.id === 'root')?.loaderData as
+    | {logoUrl?: string}
+    | undefined;
+  return seoMeta({
+    matches,
+    title: `${SITE.name} | ${SITE.tagline}`,
+    description:
+      'Fine jewelry from a third-generation jeweler: natural and lab-grown diamonds, gemstones, gold rings, necklaces, earrings and custom designs, plus Jewels by Tulz Too gold-layered pieces.',
+    path: '/',
+    jsonLd: siteJsonLd(origin, root?.logoUrl),
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

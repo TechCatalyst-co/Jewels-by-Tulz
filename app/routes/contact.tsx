@@ -1,15 +1,26 @@
 import type {Route} from './+types/contact';
 import {Link} from 'react-router';
 import {useState} from 'react';
+import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Contact Us | Jewels by Tulz'},
-  {
-    name: 'description',
-    content:
-      'Reach Jewels by Tulz for custom designs, appointments, and inquiries. Store location, hours, and contact details.',
-  },
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    matches,
+    title: 'Contact Us',
+    description:
+      'Contact Jewels by Tulz about custom designs, diamonds, gemstones, orders or appointments. Send a message or email us directly.',
+    path: '/contact',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: 'Contact Jewels by Tulz',
+        url: `${getOrigin(matches)}/contact`,
+        about: {'@id': `${getOrigin(matches)}/#organization`},
+      },
+      breadcrumbJsonLd(getOrigin(matches), [{name: 'Contact', path: '/contact'}]),
+    ],
+  });
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);

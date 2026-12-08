@@ -4,9 +4,17 @@ import {Image, getPaginationVariables} from '@shopify/hydrogen';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `${data?.blog.title ?? ''} blog`}];
+export const meta: Route.MetaFunction = ({data, matches}) => {
+  const blog = data?.blog;
+  if (!blog) return seoMeta({matches, title: 'Blog not found', noindex: true});
+  return seoMeta({
+    matches,
+    title: blog.seo?.title || blog.title,
+    description: blog.seo?.description,
+    path: `/blogs/${blog.handle}`,
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

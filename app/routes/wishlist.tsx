@@ -1,8 +1,11 @@
 import {Link} from 'react-router';
 import {Image} from '@shopify/hydrogen';
 import {useWishlist, WishlistButton} from '~/components/Wishlist';
+import {seoMeta} from '~/lib/seo';
+import type {Route} from './+types/wishlist';
 
-export const meta = () => [{title: 'Your wishlist'}];
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Your wishlist', noindex: true});
 
 export default function WishlistPage() {
   const {items, ready} = useWishlist();

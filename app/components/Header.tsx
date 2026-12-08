@@ -1,5 +1,5 @@
 import {Suspense, useRef, useState} from 'react';
-import {Await, NavLink, useAsyncValue, useNavigate} from 'react-router';
+import {Await, NavLink, useAsyncValue} from 'react-router';
 import {
   type CartViewPayload,
   useAnalytics,
@@ -143,11 +143,7 @@ export function HeaderMenu({
         <>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
-<<<<<<< Updated upstream
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
-=======
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
->>>>>>> Stashed changes
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
@@ -156,11 +152,7 @@ export function HeaderMenu({
       {viewport === 'desktop' && <>
         <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
-<<<<<<< Updated upstream
         <NavLink className="header-menu-item" end prefetch="intent" to="/faq">FAQ</NavLink>
-=======
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
->>>>>>> Stashed changes
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
         {shopMenu}
@@ -290,21 +282,30 @@ function WishlistLink() {
 }
 
 function AccountLink({isLoggedIn}: Pick<HeaderProps, 'isLoggedIn'>) {
-  const navigate = useNavigate();
   return (
-    <Suspense fallback={<AccountButton loggedIn={false} onNavigate={navigate} />}>
+    <Suspense fallback={<AccountIconLink loggedIn={false} />}>
       <Await resolve={isLoggedIn}>
-        {(loggedIn) => <AccountButton loggedIn={loggedIn} onNavigate={navigate} />}
+        {(loggedIn) => <AccountIconLink loggedIn={loggedIn} />}
       </Await>
     </Suspense>
   );
 }
 
-function AccountButton({loggedIn, onNavigate}: {loggedIn: boolean; onNavigate: (to: string) => void}) {
+// A real link (not a button + navigate()) so React Router discovers the
+// /account route as soon as the header renders. Lazy route discovery only
+// pre-registers routes for rendered links; navigating in code relied on a
+// last-second /__manifest fetch, which intermittently produced
+// "No route matches URL /account".
+function AccountIconLink({loggedIn}: {loggedIn: boolean}) {
   return (
-    <button className="header-icon-link reset" onClick={() => onNavigate(loggedIn ? '/account' : '/account')} aria-label={loggedIn ? 'Account' : 'Sign in'}>
+    <NavLink
+      className="header-icon-link"
+      prefetch="intent"
+      to="/account"
+      aria-label={loggedIn ? 'Account' : 'Sign in'}
+    >
       <UserIcon />
-    </button>
+    </NavLink>
   );
 }
 

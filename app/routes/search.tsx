@@ -12,10 +12,10 @@ import type {
   RegularSearchQuery,
   PredictiveSearchQuery,
 } from 'storefrontapi.generated';
+import {seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Search'}];
-};
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Search', noindex: true});
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const url = new URL(request.url);

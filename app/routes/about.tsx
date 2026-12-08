@@ -1,14 +1,25 @@
 import type {Route} from './+types/about';
 import {Link} from 'react-router';
+import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'About Jewels by Tulz | Three Generations of Excellence'},
-  {
-    name: 'description',
-    content:
-      'Discover three generations of jewelry expertise, personal service, and lasting family values at Jewels by Tulz.',
-  },
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    matches,
+    title: 'About Us | Three Generations of Fine Jewelry',
+    description:
+      'Meet Jewels by Tulz: a third-generation jeweler offering personal service, natural and lab-grown diamonds, gemstones, custom designs and Jewels by Tulz Too.',
+    path: '/about',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: 'About Jewels by Tulz',
+        url: `${getOrigin(matches)}/about`,
+        about: {'@id': `${getOrigin(matches)}/#organization`},
+      },
+      breadcrumbJsonLd(getOrigin(matches), [{name: 'About', path: '/about'}]),
+    ],
+  });
 
 export default function About() {
   return (
