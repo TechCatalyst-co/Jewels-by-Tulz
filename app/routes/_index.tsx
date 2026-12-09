@@ -8,8 +8,7 @@ import {PromoDiscountWidget} from '~/components/PromoDiscountWidget';
 import {MockShopNotice} from '~/components/MockShopNotice';
 import {FeaturedCollections} from '~/components/FeaturedCollections';
 import {FeaturedCategories} from '~/components/FeaturedCategories';
-import { HeroOptionA } from '~/components/HeroOptionA';
-import { HeroOptionB } from '~/components/HeroOptionB';
+
 import {getOrigin, seoMeta, siteJsonLd, SITE} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({matches}) => {
@@ -82,7 +81,7 @@ export default function Homepage() {
     <div className="home">
       {data.isShopLinked ? null : <MockShopNotice />}
       <PromoDiscountWidget />
-      <HeroOptionA collectionUrl={collectionUrl} />
+      <Hero collectionUrl={collectionUrl} />
 
       <div className="brand-promises" aria-label="Jewels by Tulz values">
         <p>Considered design</p>
