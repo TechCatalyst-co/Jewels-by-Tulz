@@ -67,6 +67,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             height: 100%;
           }
           .hero-option-a-image-link { z-index: -2; }
+          .hero-option-a-wall-sign { display: none; }
           .hero-option-a-image {
             display: block;
             object-fit: cover;
