@@ -51,7 +51,7 @@ export function Footer({
               <div className="footer-column">
                 <h3 className="footer-heading">Newsletter</h3>
                 <p className="footer-newsletter-incentive">
-                  Subscribe and get 10% off your first order
+                  Subscribe to our newsletter for the latest updates and exclusive offers.
                 </p>
                 <newsletter.Form className="footer-newsletter-form" method="post" action="/newsletter">
                   <input type="hidden" name="consent" value="on" />
