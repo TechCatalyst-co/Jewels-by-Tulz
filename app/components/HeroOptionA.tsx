@@ -20,6 +20,11 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           />
         </Link>
         <div className="hero-option-a-shade" aria-hidden="true" />
+        <div className="hero-option-a-wall-sign" aria-hidden="true">
+          <span className="hero-option-a-wall-name">JEWELS BY</span>
+          <span className="hero-option-a-wall-script">Tulz <span>♡</span></span>
+          <span className="hero-option-a-wall-details">FINE JEWELRY&nbsp; · &nbsp;CUSTOM&nbsp; · &nbsp;PRIVATE</span>
+        </div>
         <div className="hero-option-a-content">
           
           <h1 id="home-hero-heading">
@@ -131,6 +136,42 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             .hero-option-a { min-height: max(680px, 145vw); }
             .hero-option-a-image { display: none; object-position: 20% 50%; }
             .hero-option-a-image-link { background-position: center center; background-repeat: no-repeat; background-size: cover; }
+            .hero-option-a-wall-sign {
+              align-items: center;
+              color: #241714;
+              display: flex;
+              flex-direction: column;
+              left: 18%;
+              pointer-events: none;
+              position: absolute;
+              right: 13%;
+              text-align: center;
+              top: 19%;
+              z-index: 0;
+            }
+            .hero-option-a-wall-name {
+              font: 500 clamp(12px, 2.4vw, 13px)/1 var(--font-display, Georgia, serif);
+              letter-spacing: .34em;
+              padding-left: .34em;
+            }
+            .hero-option-a-wall-script {
+              font: italic 500 clamp(34px, 9vw, 50px)/.95 var(--font-display, Georgia, serif);
+              letter-spacing: -.06em;
+              margin-top: 4px;
+              white-space: nowrap;
+            }
+            .hero-option-a-wall-script span {
+              display: inline-block;
+              font: 400 .62em/1 var(--font-display, Georgia, serif);
+              margin-left: .02em;
+              transform: translateY(-.18em) rotate(10deg);
+            }
+            .hero-option-a-wall-details {
+              font: 600 clamp(5px, 1.3vw, 8px)/1.2 var(--font-display, Georgia, serif);
+              letter-spacing: .2em;
+              margin-top: 7px;
+              white-space: nowrap;
+            }
             .hero-option-a-shade {
               background: linear-gradient(0deg, rgba(27, 18, 14, .82) 0%, rgba(27, 18, 14, .7) 20%, rgba(27, 18, 14, .48) 40%, rgba(27, 18, 14, .2) 58%, transparent 76%);
             }
