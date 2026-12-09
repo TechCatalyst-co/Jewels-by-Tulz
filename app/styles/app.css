@@ -890,6 +890,7 @@ button.reset:hover:not(:has(> *)) {
   .home-hero h1 { margin-bottom: 24px; }
   .home-hero-description { display: none; }
   .home-hero { padding-top: 40px; }
+  .home-hero-image { display: none; }
 }
 
 @media (max-width: 360px) {
@@ -1417,6 +1418,9 @@ button.reset:hover:not(:has(> *)) {
 .home-hero-image-wrap {
   aspect-ratio: 4 / 5;
   background: var(--color-background-subtle);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
   grid-area: image;
   max-height: 680px;
   overflow: hidden;

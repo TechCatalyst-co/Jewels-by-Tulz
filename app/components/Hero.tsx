@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import welcomeImage from '~/assets/jewels-by-tulz-welcome-image.png';
+import welcomeImageMobile from '~/assets/welcome-image-mobile.png';
 
 export function Hero({collectionUrl}: {collectionUrl: string}) {
   return (
@@ -14,7 +15,10 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
           Discover the collection
         </Link>
       </div>
-      <div className="home-hero-image-wrap">
+      <div
+        className="home-hero-image-wrap"
+        style={{backgroundImage: `url(${welcomeImageMobile})`}}
+      >
         <Link className="home-hero-slide-link" to="/collections/all" aria-label="Explore all jewelry collections">
           <img className="home-hero-image" src={welcomeImage} alt="Jewels by Tulz collection" loading="eager" />
         </Link>

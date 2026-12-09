@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import welcomeImage from '~/assets/welcome-image.png';
+import welcomeImageMobile from '~/assets/welcome-image-mobile.png';
 
 export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
   return (
@@ -9,6 +10,7 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           className="hero-option-a-image-link"
           to="/collections/all"
           aria-label="Explore all jewelry collections"
+          style={{backgroundImage: `url(${welcomeImageMobile})`}}
         >
           <img
             className="hero-option-a-image"
@@ -28,6 +30,9 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
             Come on in... Something fabulous awaits!
             Your one-stop destination for exquisite diamonds, luxurious fine jewelry, custom creations, and more — with something for every style, occasion, and budget.
             Don't forget to check out our new Jewels by Tulz Too collection — the next best thing to fine jewelry.
+          </p>
+          <p className="hero-option-a-mobile-description" aria-hidden="true">
+            Fine jewelry, custom creations,<br />&amp; pieces as unique as you.
           </p>
           <p className="hero-option-a-eyebrow">Because everyone deserves a little luxury.</p>
           <Link className="hero-option-a-cta" to={collectionUrl}>
@@ -123,22 +128,53 @@ export function HeroOptionA({collectionUrl}: {collectionUrl: string}) {
           .hero-option-a-cta:focus-visible,
           .hero-option-a-image-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
           @media (max-width: 700px) {
-            .hero-option-a { min-height: min(760px, 86svh); }
-            .hero-option-a-image { object-position: 20% 50%; }
+            .hero-option-a { min-height: max(680px, 145vw); }
+            .hero-option-a-image { display: none; object-position: 20% 50%; }
+            .hero-option-a-image-link { background-position: center center; background-repeat: no-repeat; background-size: cover; }
             .hero-option-a-shade {
-              background: linear-gradient(0deg, rgba(27, 18, 14, .94) 0%, rgba(27, 18, 14, .78) 43%, rgba(27, 18, 14, .14) 76%, rgba(27, 18, 14, .02) 100%);
+              background: linear-gradient(0deg, rgba(27, 18, 14, .82) 0%, rgba(27, 18, 14, .7) 20%, rgba(27, 18, 14, .48) 40%, rgba(27, 18, 14, .2) 58%, transparent 76%);
             }
             .hero-option-a-content {
               justify-content: flex-end;
               width: 100%;
               margin: 0;
               max-width: none;
-              padding: 220px 24px 36px;
-              gap: 18px;
+              min-height: max(680px, 145vw);
+              padding: 0 24px clamp(58px, 12vw, 88px);
+              gap: 9px;
             }
             .hero-option-a-content > * { max-width: 100%; }
-            .hero-option-a h1 { font-size: clamp(30px, 8.5vw, 48px); }
-            .hero-option-a-eyebrow { white-space: normal; }
+            .hero-option-a h1 {
+              color: #fff;
+              font: 500 clamp(25px, 7.5vw, 36px)/1.02 var(--font-display, Georgia, serif);
+              letter-spacing: .08em;
+              text-transform: uppercase;
+              text-shadow: 0 2px 7px rgba(27, 18, 14, .72);
+            }
+            .hero-option-a h1 span { transform: none; }
+            .hero-option-a-description { display: none; }
+            .hero-option-a-mobile-description {
+              color: #fff;
+              display: block;
+              font: 400 clamp(13px, 3.7vw, 16px)/1.35 var(--font-display, Georgia, serif);
+              letter-spacing: .035em;
+              margin: 0;
+              text-align: center;
+              text-shadow: 0 2px 7px rgba(27, 18, 14, .72);
+            }
+            .hero-option-a-eyebrow { display: none; }
+            .hero-option-a-cta {
+              align-self: center;
+              background: #f4d7aa;
+              color: #211914;
+              width: auto;
+              margin-top: 4px;
+            }
+          }
+          @media (min-width: 520px) and (max-width: 700px) {
+            .hero-option-a { min-height: 100svh; }
+            .hero-option-a-content { min-height: 100svh; padding-bottom: 11svh; }
+            .hero-option-a-image-link { background-position: center 42%; }
           }
           @media (prefers-reduced-motion: reduce) {
             .hero-option-a-cta { transition: none; }
