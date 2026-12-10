@@ -1,6 +1,5 @@
 import type {Route} from './+types/contact';
-import {Link} from 'react-router';
-import {useState} from 'react';
+import {data, Form, Link, useActionData, useNavigation} from 'react-router';
 import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({matches}) =>
@@ -22,50 +21,82 @@ export const meta: Route.MetaFunction = ({matches}) =>
     ],
   });
 
-export default function Contact() {
-  const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export async function action({request, context}: Route.ActionArgs) {
+  const formData = await request.formData();
+  const firstName = String(formData.get('first_name') ?? '').trim();
+  const lastName = String(formData.get('last_name') ?? '').trim();
+  const email = String(formData.get('email') ?? '').trim();
+  const subject = String(formData.get('subject') ?? '').trim();
+  const message = String(formData.get('message') ?? '').trim();
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitting(true);
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const name = String(data.get('name') || '').trim();
-    const parts = name.split(/\s+/);
-    const first_name = parts[0] || '';
-    const last_name = parts.slice(1).join(' ');
-    const email = String(data.get('email') || '').trim();
-    const subject = String(data.get('subject') || '');
-    const message = String(data.get('message') || '');
-
-    try {
-      const res = await fetch('https://fmuhmqtxwvcgbeueaueg.supabase.co/functions/v1/intake-lead', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          token: 'caca27f3-fd00-466f-9164-40d90e7619c3',
-          first_name,
-          last_name,
-          email,
-          message: `Subject: ${subject}\n\n${message}`,
-          source: 'website',
-        }),
-      });
-      const responseText = await res.text();
-      if (!res.ok) {
-        throw new Error(`Submission failed (${res.status})${responseText ? `: ${responseText}` : ''}`);
-      }
-      setSubmitted(true);
-      form.reset();
-    } catch (err) {
-      console.error('intake-lead error', err);
-      setError(err instanceof Error ? err.message : 'Submission failed');
-    } finally {
-      setSubmitting(false);
-    }
+  if (
+    !firstName ||
+    !email ||
+    !subject ||
+    !message ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return data(
+      {ok: false, message: 'Please complete all fields with a valid email address.'},
+      {status: 400},
+    );
   }
+
+  const shopDomain = context.env.PUBLIC_STORE_DOMAIN
+    ?.replace(/^https?:\/\//, '')
+    .replace(/\/$/, '');
+  if (!shopDomain || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(shopDomain)) {
+    console.error('Contact form is missing a valid Shopify store domain.');
+    return data(
+      {ok: false, message: 'Your message could not be sent right now. Please try again later.'},
+      {status: 503},
+    );
+  }
+
+  const shopifyForm = new URLSearchParams({
+    'form_type': 'contact',
+    'utf8': '✓',
+    'contact[first_name]': firstName,
+    'contact[last_name]': lastName,
+    'contact[email]': email,
+    'contact[subject]': subject,
+    'contact[body]': message,
+  });
+
+  try {
+    const response = await fetch(`https://${shopDomain}/contact`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'text/html',
+      },
+      body: shopifyForm,
+      redirect: 'manual',
+    });
+
+    // Shopify redirects successful contact submissions back to its contact page.
+    if (response.status >= 300 && response.status < 400) {
+      return data({ok: true, message: 'Thank you. Your message has been received.'});
+    }
+
+    console.error(`Shopify contact form returned status ${response.status}.`);
+    return data(
+      {ok: false, message: 'Your message could not be sent right now. Please try again later.'},
+      {status: 502},
+    );
+  } catch (error) {
+    console.error('Shopify contact form submission failed:', error);
+    return data(
+      {ok: false, message: 'Your message could not be sent right now. Please try again later.'},
+      {status: 502},
+    );
+  }
+}
+
+export default function Contact() {
+  const actionData = useActionData<typeof action>();
+  const navigation = useNavigation();
+  const submitting = navigation.state === 'submitting';
 
   return (
     <article className="contact-page">
@@ -84,14 +115,29 @@ export default function Contact() {
           Contact form
         </h2>
 
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <Form className="contact-form" method="post" key={actionData?.ok ? 'submitted' : 'form'}>
           <div className="contact-field">
-            <label htmlFor="contact-name">Name</label>
-            <input id="contact-name" name="name" type="text" required />
+            <label htmlFor="contact-first-name">First name</label>
+            <input
+              id="contact-first-name"
+              name="first_name"
+              type="text"
+              autoComplete="given-name"
+              required
+            />
+          </div>
+          <div className="contact-field">
+            <label htmlFor="contact-last-name">Last name</label>
+            <input
+              id="contact-last-name"
+              name="last_name"
+              type="text"
+              autoComplete="family-name"
+            />
           </div>
           <div className="contact-field">
             <label htmlFor="contact-email">Email</label>
-            <input id="contact-email" name="email" type="email" required />
+            <input id="contact-email" name="email" type="email" autoComplete="email" required />
           </div>
           <div className="contact-field">
             <label htmlFor="contact-subject">Subject</label>
@@ -104,17 +150,17 @@ export default function Contact() {
           <button type="submit" className="contact-submit" disabled={submitting}>
             Send Message
           </button>
-          {submitted && (
+          {actionData?.ok && (
             <p className="contact-success" role="status">
-              Thank you. Your message has been received.
+              {actionData.message}
             </p>
           )}
-          {error && (
+          {actionData && !actionData.ok && (
             <p className="contact-error" role="alert">
-              {error}
+              {actionData.message}
             </p>
           )}
-        </form>
+        </Form>
       </section>
 
       <div className="contact-email">
