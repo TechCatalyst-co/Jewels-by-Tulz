@@ -874,6 +874,21 @@ button.reset:hover:not(:has(> *)) {
   top: 4px;
 }
 
+@media (max-width: 1400px) {
+  .header {
+    gap: 16px;
+    padding-inline: 20px;
+  }
+
+  .header-menu-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .header-menu-desktop {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .header { gap: 16px; padding-inline: 20px; }
   .header-menu-desktop { gap: clamp(16px, 2vw, 22px); }

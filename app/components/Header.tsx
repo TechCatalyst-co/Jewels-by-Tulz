@@ -98,6 +98,8 @@ export function HeaderMenu({
           <section className="header-mega-column" aria-labelledby="header-mega-collections">
             <h2 id="header-mega-collections">Collections</h2>
             <NavLink onClick={close} prefetch="intent" to="/collections/all">All</NavLink>
+            <NavLink onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
+            <NavLink onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
             <NavLink onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
             <NavLink onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
           </section>
@@ -143,6 +145,8 @@ export function HeaderMenu({
         <>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
+          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
+          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
@@ -151,6 +155,8 @@ export function HeaderMenu({
       {viewport === 'desktop' && <>
         <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
+        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
+        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
         {shopMenu}
