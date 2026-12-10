@@ -1,5 +1,7 @@
-import {redirect, useLoaderData} from 'react-router';
+import {Await, redirect, useLoaderData} from 'react-router';
+import {Suspense} from 'react';
 import type {Route} from './+types/products.$handle';
+import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
 import {
   getSelectedProductOptions,
   Analytics,
@@ -11,6 +13,7 @@ import {
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
+import {ProductItem} from '~/components/ProductItem';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {WishlistButton} from '~/components/Wishlist';
 import {breadcrumbJsonLd, cleanDescription, getOrigin, seoMeta, SITE} from '~/lib/seo';
@@ -88,11 +91,10 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
 };
 
 export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
+  // Start recommendations after the critical product query, without awaiting them.
+  const deferredData = loadDeferredData(args, criticalData.product);
 
   return {...deferredData, ...criticalData};
 }
@@ -133,15 +135,25 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({context, params}: Route.LoaderArgs) {
-  // Put any API calls that is not critical to be available on first page render
-  // For example: product reviews, product recommendations, social feeds.
+function loadDeferredData(
+  {context}: Route.LoaderArgs,
+  product: NonNullable<Awaited<ReturnType<typeof loadCriticalData>>['product']>,
+) {
+  const recommendations = context.storefront
+    .query(PRODUCT_RECOMMENDATIONS_QUERY, {
+      variables: {productId: product.id},
+      cache: context.storefront.CacheShort(),
+    })
+    .catch((error: Error) => {
+      console.error('Unable to load product recommendations:', error);
+      return null;
+    });
 
-  return {};
+  return {recommendations};
 }
 
 export default function Product() {
-  const {product} = useLoaderData<typeof loader>();
+  const {product, recommendations} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -162,6 +174,7 @@ export default function Product() {
   const {title, descriptionHtml} = product;
 
   return (
+    <>
     <div className="product">
       <ProductImage image={selectedVariant?.image} />
       <div className="product-main">
@@ -211,6 +224,69 @@ export default function Product() {
         }}
       />
     </div>
+    <Suspense>
+      <Await resolve={recommendations}>
+        {(response) => (
+          <ProductRecommendations
+            response={response}
+            currentProductId={product.id}
+            currentVendor={product.vendor}
+          />
+        )}
+      </Await>
+    </Suspense>
+    </>
+  );
+}
+
+function ProductRecommendations({
+  response,
+  currentProductId,
+  currentVendor,
+}: {
+  response: ProductRecommendationsQuery | null;
+  currentProductId: string;
+  currentVendor: string;
+}) {
+  const currentLine =
+    currentVendor === 'RCJ'
+      ? 'Fine Jewelry'
+      : response?.product?.metafield?.value;
+  if (currentLine !== 'Fine Jewelry' && currentLine !== 'Fine-Inspired Jewelry') {
+    return null;
+  }
+
+  const seen = new Set([currentProductId]);
+  const products = (response?.productRecommendations ?? [])
+    .filter((product) => {
+      if (seen.has(product.id)) return false;
+      seen.add(product.id);
+      const recommendationLine =
+        product.vendor === 'RCJ' ? 'Fine Jewelry' : product.metafield?.value;
+      return recommendationLine === currentLine;
+    })
+    .slice(0, 4);
+
+  if (!products.length) return null;
+
+  return (
+    <section
+      className="product-recommendations"
+      aria-labelledby="product-recommendations-title"
+    >
+      <div className="section-heading">
+        <h2 id="product-recommendations-title">You may also like</h2>
+      </div>
+      <div className="product-recommendations-grid">
+        {products.map((recommendedProduct) => (
+          <ProductItem
+            key={recommendedProduct.id}
+            product={recommendedProduct}
+            loading="lazy"
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -316,4 +392,40 @@ const PRODUCT_QUERY = `#graphql
     }
   }
   ${PRODUCT_FRAGMENT}
+` as const;
+
+const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
+  query ProductRecommendations(
+    $country: CountryCode
+    $language: LanguageCode
+    $productId: ID!
+  ) @inContext(country: $country, language: $language) {
+    product(id: $productId) {
+      metafield(namespace: "custom", key: "jewelry_line") {
+        value
+      }
+    }
+    productRecommendations(productId: $productId, intent: RELATED) {
+      id
+      handle
+      title
+      vendor
+      metafield(namespace: "custom", key: "jewelry_line") {
+        value
+      }
+      featuredImage {
+        id
+        url
+        altText
+        width
+        height
+      }
+      priceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
+  }
 ` as const;

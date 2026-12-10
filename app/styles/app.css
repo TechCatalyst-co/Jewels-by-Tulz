@@ -3332,6 +3332,50 @@ button.reset:hover:not(:has(> *)) {
   }
 }
 
+.product-recommendations {
+  margin: 0 auto;
+  max-width: 1600px;
+  padding: 48px clamp(1rem, 5vw, 4rem) 64px;
+}
+
+.product-recommendations-grid {
+  display: grid;
+  gap: 24px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.product-recommendations .product-item {
+  min-width: 0;
+}
+
+.product-recommendations .product-item img {
+  aspect-ratio: 1 / 1;
+  background: var(--color-background-subtle);
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+
+.product-recommendations .product-item h4 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  margin: 12px 0 4px;
+}
+
+.product-recommendations .product-item small {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+
+@media (min-width: 45em) {
+  .product-recommendations-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .product h1 {
   margin-top: 0;
 }
