@@ -22,7 +22,7 @@ const FAQ_SECTIONS: FaqSection[] = [
       {
         question: 'How long will it take for my order to arrive?',
         answer:
-          'Standard domestic orders typically ship within 1 to 3 business days and arrive within 3 to 5 business days. Expedited shipping options are available at checkout.',
+          'Standard domestic orders typically ship within 5 to 10 business days. Expedited shipping options are available at checkout.',
       },
       {
         question: 'Do you ship internationally?',
@@ -75,7 +75,7 @@ const FAQ_SECTIONS: FaqSection[] = [
       {
         question: 'What is your return policy?',
         answer:
-          'We accept unworn, undamaged items in their original packaging within 30 days of delivery for a full refund or exchange. Customized and personalized items are final sale.',
+          'We accept unworn, undamaged items in their original packaging within 10 days of delivery for a full refund or exchange. Customized and personalized items are final sale.',
       },
       {
         question: 'How do I start a return?',
