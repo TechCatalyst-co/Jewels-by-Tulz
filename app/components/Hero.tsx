@@ -31,11 +31,7 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
             <span>Welcome To</span>
             <span>My World</span>
           </h1>
-          <p className="hero-description">
-            Come on in... Something fabulous awaits!
-            Your one-stop destination for exquisite diamonds, luxurious fine jewelry, custom creations, and more — with something for every style, occasion, and budget.
-            Don't forget to check out our new Jewels by Tulz Too collection — the next best thing to fine jewelry.
-          </p>
+
           <p className="hero-mobile-description" aria-hidden="true">
             Fine jewelry, custom creations,<br />&amp; pieces as unique as you.
           </p>
