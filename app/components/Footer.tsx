@@ -101,7 +101,7 @@ export function Footer({
             <div className="footer-subbar">
               <span className="footer-copyright">
                 &copy; {/* TODO: wire dynamic copyright date / legal route */}
-                Jewels by Tulz
+                Jewels by Tulz | Powered by <a href="https://www.techcatalyst.co/" target="_blank" rel="noopener noreferrer"><b>TechCatalyst</b></a>
               </span>
               <div className="footer-social">
                 <a
