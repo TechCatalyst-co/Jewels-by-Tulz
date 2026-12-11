@@ -22,7 +22,7 @@ type CollectionFiltersProps = {
   collectionTitle: string;
   filters: AvailableFilter[];
   productTypes: string[];
-  sizingValuesByProductType: Record<string, string[]>;
+  productTypesWithSizeOption: string[];
   activeFilters: ProductFilter[];
   sortBy: string;
   preservedParams: Array<[string, string]>;
@@ -264,7 +264,7 @@ function FilterForm({
   collectionTitle,
   filters,
   productTypes,
-  sizingValuesByProductType,
+  productTypesWithSizeOption,
   activeFilters,
   sortBy,
   preservedParams,
@@ -279,44 +279,41 @@ function FilterForm({
   const activeTypeFilter = activeFilters.find((filter) => filter.productType);
   const sizingType = activeType ?? collectionSizingType(collectionTitle);
   const activeProductType = activeFilters.find((filter) => filter.productType)?.productType;
-  const sizingProductType =
-    activeProductType ??
-    (Object.keys(sizingValuesByProductType).length === 1
-      ? Object.keys(sizingValuesByProductType)[0]
-      : Object.keys(sizingValuesByProductType).find((productType) => {
-          const collectionType = collectionSizingType(collectionTitle);
-          const typePattern =
-            collectionType === 'ring' ? /ring/i : /chain|necklace/i;
-          return collectionType && typePattern.test(productType);
-        }));
-  const availableSizes = sizingProductType
-    ? sizingValuesByProductType[sizingProductType]
-    : undefined;
   const returnedProductTypeFacet = filters.find(isProductTypeFilter);
-  const productTypeFacet: AvailableFilter | undefined = returnedProductTypeFacet ??
-    (productTypes.length > 1
-      ? {
-          id: 'filter.p.type',
-          label: 'Product type',
-          type: 'LIST',
-          values: productTypes.map((productType) => ({
-            id: `filter.p.type.${productType}`,
-            label: productType,
-            count: 1,
-            input: JSON.stringify({productType}),
-          })),
-        }
-      : undefined);
+  const productTypeFacet: AvailableFilter | undefined = productTypes.length > 1
+    ? {
+        id: 'filter.p.type',
+        label: returnedProductTypeFacet?.label ?? 'Product type',
+        type: 'LIST',
+        values: productTypes.map((productType) => ({
+          id: `filter.p.type.${productType}`,
+          label:
+            returnedProductTypeFacet?.values.find(
+              (value) => parseFilterInput(value.input)?.productType === productType,
+            )?.label ?? productType,
+          // productTypes comes from products in this collection, so each option
+          // has at least one product even when Shopify's facet omits it.
+          count: 1,
+          input: JSON.stringify({productType}),
+        })),
+      }
+    : undefined;
   const requiresProductType =
     (productTypeFacet?.values.length ?? 0) > 1 && !activeType;
-  const availableFilters = productTypeFacet && !returnedProductTypeFacet
-    ? [productTypeFacet, ...filters]
-    : filters;
+  const availableFilters = productTypeFacet
+    ? [productTypeFacet, ...filters.filter((filter) => !isProductTypeFilter(filter))]
+    : filters.filter((filter) => !isProductTypeFilter(filter));
   const visibleFilters = [...availableFilters]
     .sort((first, second) => Number(isProductTypeFilter(second)) - Number(isProductTypeFilter(first)))
     .filter(
     (filter) =>
-      isUsefulFilter(filter) && !(requiresProductType && sizingOptionName(filter)),
+      isUsefulFilter(filter) &&
+      !(requiresProductType && sizingOptionName(filter)) &&
+      !(
+        activeProductType &&
+        sizingOptionName(filter) &&
+        !productTypesWithSizeOption.includes(activeProductType)
+      ),
     );
   const representedFilters = visibleFilters.flatMap((filter) =>
     filter.values
@@ -418,16 +415,6 @@ function FilterForm({
                   const checked = activeFilters.some((active) =>
                     filtersMatch(active, filterInput),
                   );
-                  const sizeValue = filterInput.variantOption?.value;
-                  if (
-                    filterInput.variantOption?.name.toLowerCase() === 'size' &&
-                    availableSizes &&
-                    sizeValue &&
-                    !availableSizes.includes(sizeValue) &&
-                    !checked
-                  ) {
-                    return null;
-                  }
                   if (value.count === 0 && !checked) return null;
 
                   const inputId = `${idPrefix}-${filter.id}-${value.id}`;
@@ -500,16 +487,6 @@ function FilterForm({
                 const checked = activeFilters.some((active) =>
                   filtersMatch(active, filterInput),
                 );
-                const sizeValue = filterInput.variantOption?.value;
-                if (
-                  filterInput.variantOption?.name.toLowerCase() === 'size' &&
-                  availableSizes &&
-                  sizeValue &&
-                  !availableSizes.includes(sizeValue) &&
-                  !checked
-                ) {
-                  return null;
-                }
                 if (value.count === 0 && !checked) return null;
 
                 const inputId = `${idPrefix}-${filter.id}-${value.id}`;

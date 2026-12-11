@@ -6,6 +6,9 @@ export function PromoDiscountWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
 
+  // Temporarily disabled — kept intact for future reactivation
+  const disabled = true;
+
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false);
@@ -13,6 +16,8 @@ export function PromoDiscountWidget() {
     window.addEventListener('keydown', onEscape);
     return () => window.removeEventListener('keydown', onEscape);
   }, []);
+
+  if (disabled) return null;
 
   return (
     <>

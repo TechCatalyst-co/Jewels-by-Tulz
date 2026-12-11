@@ -1,4 +1,5 @@
-import {Link, redirect, useLoaderData, useLocation, useNavigation} from 'react-router';
+import {Await, Link, redirect, useLoaderData, useLocation, useNavigation} from 'react-router';
+import {Suspense} from 'react';
 import type {Route} from './+types/collections.$handle';
 import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import type {
@@ -81,20 +82,17 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const paginationVariables = getPaginationVariables(request, {pageBy: 25});
   const activeFilters = getCollectionFilters(url.searchParams);
   const sort = getCollectionSort(url.searchParams);
-  // The sizing scan walks the whole collection, so start it alongside the
-  // main query instead of after it.
-  const [{collection: firstCollection}, sizingData] = await Promise.all([
-    storefront.query(COLLECTION_QUERY, {
-      variables: {
-        handle,
-        ...paginationVariables,
-        filters: activeFilters.length ? activeFilters : undefined,
-        sortKey: sort.key,
-        reverse: sort.reverse,
-      },
-    }),
-    loadCollectionSizingData(storefront, handle),
-  ]);
+  // Only block on the first product page. The collection-wide sizing scan is
+  // returned as deferred data below so its sequential pages don't delay render.
+  const {collection: firstCollection} = await storefront.query(COLLECTION_QUERY, {
+    variables: {
+      handle,
+      ...paginationVariables,
+      filters: activeFilters.length ? activeFilters : undefined,
+      sortKey: sort.key,
+      reverse: sort.reverse,
+    },
+  });
 
   if (!firstCollection) {
     throw new Response(`Collection ${handle} not found`, {
@@ -110,10 +108,16 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
       );
     }),
   );
-  const productTypes =
-    hasProductTypeFacet || /^(rings?|chains?|necklaces?)$/i.test(firstCollection.title.trim())
-      ? []
-      : sizingData.productTypes;
+  const filterSizingData = loadCollectionFilterMetadata(storefront, handle)
+    .then((sizingData) => ({
+      productTypes: sizingData.productTypes,
+      productTypesWithSizeOption: sizingData.productTypesWithSizeOption,
+    }))
+    .catch((error: unknown) => {
+      // Filter metadata is optional; keep the collection usable if its scan fails.
+      console.error(error);
+      return {productTypes: [], productTypesWithSizeOption: []};
+    });
   const activeProductType = activeFilters.find((filter) => filter.productType)?.productType;
   const typeFilteredPagination =
     activeProductType && !hasProductTypeFacet
@@ -132,8 +136,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   return {
     collection: firstCollection,
-    productTypes,
-    sizingValuesByProductType: sizingData.sizingValuesByProductType,
+    filterSizingData,
     typeFilteredPagination,
     activeFilters,
     sortBy: sort.value,
@@ -212,39 +215,32 @@ async function loadProductsByType({
   };
 }
 
-async function loadCollectionSizingData(
+async function loadCollectionFilterMetadata(
   storefront: Route.LoaderArgs['context']['storefront'],
   handle: string,
 ) {
   const productTypes = new Set<string>();
-  const sizingValuesByProductType = new Map<string, Set<string>>();
+  const productTypesWithSizeOption = new Set<string>();
   let after: string | undefined;
 
   while (true) {
-    const {collection} = await storefront.query(COLLECTION_SIZING_DATA_QUERY, {
+    const {collection} = await storefront.query(COLLECTION_PRODUCT_TYPES_QUERY, {
       cache: storefront.CacheLong(),
-      // 250 is the Storefront API maximum. Smaller pages turn large
-      // collections (fine-jewelry has ~1,000 products) into ~100 sequential
-      // requests and a 25+ second page load on a cold cache.
+      // Only fetch productType while scanning the collection. Variant and
+      // option data made the filter metadata query unnecessarily expensive.
       variables: {handle, first: 250, after},
     });
     if (!collection) break;
 
     for (const product of collection.products.nodes) {
-      const sizeOption = product.options.find(
-        (option: {name: string}) => option.name.toLowerCase() === 'size',
-      );
-      if (product.productType && sizeOption) {
-        productTypes.add(product.productType);
-        const sizes = sizingValuesByProductType.get(product.productType) ?? new Set<string>();
-        for (const variant of product.variants.nodes) {
-          if (!variant.availableForSale) continue;
-          const size = variant.selectedOptions.find(
-            (selectedOption: {name: string}) => selectedOption.name.toLowerCase() === 'size',
-          )?.value;
-          if (size) sizes.add(size);
-        }
-        sizingValuesByProductType.set(product.productType, sizes);
+      if (!product.productType) continue;
+      productTypes.add(product.productType);
+      if (
+        product.options.some(
+          (option: {name: string}) => option.name.toLowerCase() === 'size',
+        )
+      ) {
+        productTypesWithSizeOption.add(product.productType);
       }
     }
 
@@ -257,12 +253,7 @@ async function loadCollectionSizingData(
     productTypes: Array.from(productTypes).sort((first, second) =>
       first.localeCompare(second, undefined, {numeric: true}),
     ),
-    sizingValuesByProductType: Object.fromEntries(
-      Array.from(sizingValuesByProductType, ([productType, sizes]) => [
-        productType,
-        Array.from(sizes),
-      ]),
-    ),
+    productTypesWithSizeOption: Array.from(productTypesWithSizeOption),
   };
 }
 
@@ -454,8 +445,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Collection() {
   const {
     collection,
-    productTypes,
-    sizingValuesByProductType,
+    filterSizingData,
     typeFilteredPagination,
     activeFilters,
     sortBy,
@@ -486,16 +476,22 @@ export default function Collection() {
         <p className="collection-description">{collection.description}</p>
       </div>
       <div className="collection-browse">
-        <CollectionFilters
-          action={collectionPath}
-          collectionTitle={collection.title}
-          filters={collection.products.filters}
-          productTypes={productTypes}
-          sizingValuesByProductType={sizingValuesByProductType}
-          activeFilters={activeFilters}
-          sortBy={sortBy}
-          preservedParams={preservedParams}
-        />
+        <Suspense fallback={<CollectionFiltersLoading />}>
+          <Await resolve={filterSizingData}>
+            {({productTypes, productTypesWithSizeOption}) => (
+              <CollectionFilters
+                action={collectionPath}
+                collectionTitle={collection.title}
+                filters={collection.products.filters}
+                productTypes={productTypes}
+                productTypesWithSizeOption={productTypesWithSizeOption}
+                activeFilters={activeFilters}
+                sortBy={sortBy}
+                preservedParams={preservedParams}
+              />
+            )}
+          </Await>
+        </Suspense>
         <section
           className={`collection-results${isLoading ? ' is-loading' : ''}`}
           aria-busy={isLoading}
@@ -579,6 +575,15 @@ export default function Collection() {
   );
 }
 
+function CollectionFiltersLoading() {
+  return (
+    <aside className="collection-filter-panel" aria-label="Collection filters" aria-busy="true">
+      <h2>Filter and sort</h2>
+      <p className="collection-loading">Preparing filters…</p>
+    </aside>
+  );
+}
+
 const PRODUCT_ITEM_FRAGMENT = `#graphql
   fragment MoneyProductItem on MoneyV2 {
     amount
@@ -641,8 +646,8 @@ const COLLECTION_TYPE_PRODUCTS_QUERY = `#graphql
   }
 ` as const;
 
-const COLLECTION_SIZING_DATA_QUERY = `#graphql
-  query CollectionSizingData(
+const COLLECTION_PRODUCT_TYPES_QUERY = `#graphql
+  query CollectionProductTypes(
     $handle: String!
     $first: Int!
     $after: String
@@ -655,15 +660,6 @@ const COLLECTION_SIZING_DATA_QUERY = `#graphql
           productType
           options {
             name
-          }
-          variants(first: 100) {
-            nodes {
-              availableForSale
-              selectedOptions {
-                name
-                value
-              }
-            }
           }
         }
         pageInfo {
