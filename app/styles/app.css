@@ -4604,3 +4604,28 @@ button.reset:hover:not(:has(> *)) {
     transform: none;
   }
 }
+
+/* ---- Metal and diamond labels (product page and cards) ---- */
+.product-labels {
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 2px 0;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.product-labels li + li::before {
+  content: '·';
+  margin: 0 6px;
+}
+
+.product-labels--page {
+  color: var(--color-dark);
+  font-size: 14px;
+  margin: 8px 0 16px;
+}

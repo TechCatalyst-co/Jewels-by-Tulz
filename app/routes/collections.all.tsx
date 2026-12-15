@@ -10,6 +10,7 @@ import {CollectionPagination} from '~/components/CollectionPagination';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {CollectionFilters, ActiveFilterChips} from '~/components/CollectionFilters';
 import {ProductItem} from '~/components/ProductItem';
+import {PRODUCT_LABELS_FRAGMENT} from '~/lib/fragments';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
 import {PAGE_SIZE, parsePage, withPage} from '~/lib/pagination';
@@ -330,6 +331,7 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
   }
   fragment AllCollectionProductItem on Product {
     id
+    ...ProductLabels
     handle
     title
     featuredImage {
@@ -348,6 +350,7 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
       }
     }
   }
+  ${PRODUCT_LABELS_FRAGMENT}
 ` as const;
 
 const CATALOG_COUNT_QUERY = `#graphql
