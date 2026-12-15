@@ -2,7 +2,7 @@ import {Link} from 'react-router';
 import welcomeImage from '~/assets/welcome-image.png';
 import welcomeImageMobile from '~/assets/welcome-image-mobile.png';
 
-export function Hero({collectionUrl}: {collectionUrl: string}) {
+export function Hero() {
   return (
     <>
       <section className="hero" aria-labelledby="home-hero-heading">
@@ -32,13 +32,22 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
             <span>My World</span>
           </h1>
 
-          <p className="hero-mobile-description" aria-hidden="true">
-            Fine jewelry, custom creations,<br />&amp; pieces as unique as you.
+          <p className="hero-intro">
+            <span className="hero-intro-lead">…and now introducing</span>
+            <span className="hero-intro-name">Jewels by Tulz Too</span>
+            <span className="hero-intro-tagline">The next best thing to fine jewelry.</span>
           </p>
-          <p className="hero-eyebrow">Because everyone deserves a little luxury.</p>
-          <Link className="hero-cta" to={collectionUrl}>
-            DISCOVER THE COLLECTION
-          </Link>
+
+          <div className="hero-store-buttons">
+            <Link className="hero-store-button hero-store-button--primary" to="/collections/fine-jewelry">
+              <span className="hero-store-name">Jewels by Tulz</span>
+              <span className="hero-store-action">Shop the collection</span>
+            </Link>
+            <Link className="hero-store-button hero-store-button--secondary" to="/collections/gold-layered-plus">
+              <span className="hero-store-name">Jewels by Tulz Too</span>
+              <span className="hero-store-action">Shop the collection</span>
+            </Link>
+          </div>
         </div>
         <style>{`
           .hero {
@@ -86,12 +95,25 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
             gap: 22px;
           }
           .hero-content > * { box-sizing: border-box; max-width: 100%; width: 100%; }
-          .hero-eyebrow {
-            color: #f4d7aa;
-            font: 600 13px/1.4 var(--font-sans, sans-serif);
-            letter-spacing: .1em;
-            margin: 0;
+          .hero-intro {
+            color: #fff;
+            margin: 4px 0 0;
             text-align: center;
+          }
+          .hero-intro > span { display: block; }
+          .hero-intro-lead {
+            color: #f4d7aa;
+            font: italic 400 20px/1.3 var(--font-sans, Georgia, serif);
+          }
+          .hero-intro-name {
+            font: 500 26px/1.15 var(--font-display, Georgia, serif);
+            letter-spacing: .08em;
+            margin-top: 4px;
+            text-transform: uppercase;
+          }
+          .hero-intro-tagline {
+            font: italic 400 18px/1.35 var(--font-sans, Georgia, serif);
+            margin-top: 6px;
           }
           .hero h1 {
             color: #fff;
@@ -114,20 +136,39 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
             margin: 0;
             text-align: center;
           }
-          .hero-cta {
-            align-items: center;
-            background: #f4d7aa;
-            color: #211914;
-            display: inline-flex;
-            font: 600 15px/1 var(--font-sans, sans-serif);
-            justify-content: center;
-            min-height: 54px;
-            padding: 0 28px;
-            text-decoration: none;
-            transition: background-color .2s ease;
+          .hero-store-buttons {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 6px;
           }
-          .hero-cta:hover { background: #fff; }
-          .hero-cta:focus-visible,
+          .hero-store-button {
+            align-items: center;
+            border: 1px solid #f4d7aa;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            justify-content: center;
+            min-height: 64px;
+            padding: 10px 14px;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+          }
+          .hero-store-button--primary { background: #f4d7aa; color: #211914; }
+          .hero-store-button--secondary { background: rgba(27, 18, 14, .35); color: #fff; }
+          .hero-store-button:hover { background: #fff; border-color: #fff; color: #211914; }
+          .hero-store-name {
+            font: 500 11px/1.1 var(--font-display, Georgia, serif);
+            letter-spacing: .14em;
+            text-transform: uppercase;
+          }
+          .hero-store-action {
+            font: 600 14px/1 var(--font-sans, Georgia, serif);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+          }
+          .hero-store-button:focus-visible,
           .hero-image-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
           @media (max-width: 700px) {
             .hero { min-height: max(680px, 145vw); }
@@ -190,24 +231,14 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
               text-shadow: 0 2px 7px rgba(27, 18, 14, .72);
             }
             .hero h1 span { transform: none; }
-            .hero-description { display: none; }
-            .hero-mobile-description {
-              color: #fff;
-              display: block;
-              font: 400 clamp(13px, 3.7vw, 16px)/1.35 var(--font-display, Georgia, serif);
-              letter-spacing: .035em;
-              margin: 0;
-              text-align: center;
-              text-shadow: 0 2px 7px rgba(27, 18, 14, .72);
-            }
-            .hero-eyebrow { display: none; }
-            .hero-cta {
-              align-self: center;
-              background: #f4d7aa;
-              color: #211914;
-              width: auto;
-              margin-top: 4px;
-            }
+            .hero-intro { text-shadow: 0 2px 7px rgba(27, 18, 14, .72); }
+            .hero-intro-lead { font-size: 15px; }
+            .hero-intro-name { font-size: 19px; }
+            .hero-intro-tagline { font-size: 14px; }
+            .hero-store-buttons { gap: 10px; margin-top: 4px; }
+            .hero-store-button { min-height: 56px; padding: 8px; }
+            .hero-store-name { font-size: 9px; letter-spacing: .1em; }
+            .hero-store-action { font-size: 12px; }
           }
           @media (min-width: 520px) and (max-width: 700px) {
             .hero { min-height: 100svh; }
@@ -215,7 +246,7 @@ export function Hero({collectionUrl}: {collectionUrl: string}) {
             .hero-image-link { background-position: center 42%; }
           }
           @media (prefers-reduced-motion: reduce) {
-            .hero-cta { transition: none; }
+            .hero-store-button { transition: none; }
           }
         `}</style>
       </section>
