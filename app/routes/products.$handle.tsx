@@ -2,6 +2,9 @@ import {Await, redirect, useLoaderData} from 'react-router';
 import {Suspense} from 'react';
 import type {Route} from './+types/products.$handle';
 import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
+import {lineFromTags} from '~/lib/catalog/labels';
+import {PRODUCT_LABELS_FRAGMENT} from '~/lib/fragments';
+import {ProductLabels} from '~/components/ProductLabels';
 import {
   getSelectedProductOptions,
   Analytics,
@@ -179,6 +182,7 @@ export default function Product() {
       <ProductImage image={selectedVariant?.image} />
       <div className="product-main">
         <h1>{title}</h1>
+        <ProductLabels product={product} variant="page" />
         <WishlistButton
           product={{
             id: product.id,
@@ -230,7 +234,7 @@ export default function Product() {
           <ProductRecommendations
             response={response}
             currentProductId={product.id}
-            currentVendor={product.vendor}
+            currentTags={product.tags}
           />
         )}
       </Await>
@@ -242,28 +246,23 @@ export default function Product() {
 function ProductRecommendations({
   response,
   currentProductId,
-  currentVendor,
+  currentTags,
 }: {
   response: ProductRecommendationsQuery | null;
   currentProductId: string;
-  currentVendor: string;
+  currentTags: string[];
 }) {
-  const currentLine =
-    currentVendor === 'RCJ'
-      ? 'Fine Jewelry'
-      : response?.product?.metafield?.value;
-  if (currentLine !== 'Fine Jewelry' && currentLine !== 'Fine-Inspired Jewelry') {
-    return null;
-  }
+  // Recommend only within the product's own line (fine / silver / too), so
+  // Fine Jewelry never suggests Jewels by Tulz Too, and the reverse.
+  const currentLine = lineFromTags(currentTags);
+  if (!currentLine) return null;
 
   const seen = new Set([currentProductId]);
   const products = (response?.productRecommendations ?? [])
     .filter((product) => {
       if (seen.has(product.id)) return false;
       seen.add(product.id);
-      const recommendationLine =
-        product.vendor === 'RCJ' ? 'Fine Jewelry' : product.metafield?.value;
-      return recommendationLine === currentLine;
+      return lineFromTags(product.tags) === currentLine;
     })
     .slice(0, 4);
 
@@ -332,6 +331,8 @@ const PRODUCT_FRAGMENT = `#graphql
     id
     title
     vendor
+    tags
+    ...ProductLabels
     handle
     descriptionHtml
     description
@@ -378,6 +379,7 @@ const PRODUCT_FRAGMENT = `#graphql
     }
   }
   ${PRODUCT_VARIANT_FRAGMENT}
+  ${PRODUCT_LABELS_FRAGMENT}
 ` as const;
 
 const PRODUCT_QUERY = `#graphql
@@ -400,19 +402,12 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
     $language: LanguageCode
     $productId: ID!
   ) @inContext(country: $country, language: $language) {
-    product(id: $productId) {
-      metafield(namespace: "custom", key: "jewelry_line") {
-        value
-      }
-    }
     productRecommendations(productId: $productId, intent: RELATED) {
       id
       handle
       title
-      vendor
-      metafield(namespace: "custom", key: "jewelry_line") {
-        value
-      }
+      tags
+      ...ProductLabels
       featuredImage {
         id
         url
@@ -428,4 +423,5 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       }
     }
   }
+  ${PRODUCT_LABELS_FRAGMENT}
 ` as const;

@@ -6,14 +6,15 @@ import type {
 } from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
 import {WishlistButton} from '~/components/Wishlist';
+import {ProductLabels} from '~/components/ProductLabels';
+import type {ProductLabelFields} from '~/lib/catalog/labels';
 
 export function ProductItem({
   product,
   loading,
 }: {
-  product:
-    | ProductItemFragment
-    | RecommendedProductFragment;
+  product: (ProductItemFragment | RecommendedProductFragment) &
+    ProductLabelFields;
   loading?: 'eager' | 'lazy';
 }) {
   const variantUrl = useVariantUrl(product.handle);
@@ -50,6 +51,7 @@ export function ProductItem({
           <Money data={product.priceRange.minVariantPrice} />
         </small>
       </Link>
+      <ProductLabels product={product} />
     </div>
   );
 }

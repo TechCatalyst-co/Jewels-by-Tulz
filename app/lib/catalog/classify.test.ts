@@ -24,6 +24,23 @@ describe('product lines', () => {
     );
   });
 
+  it('treats rhodium and ruthenium plating as plain sterling, not gold-plated', () => {
+    for (const title of [
+      'Rhodium Plated Sterling Silver Snake Style Chain (1.20 mm)',
+      'Sterling Silver Black Ruthenium Plated Oval Link Bracelet (5.60 mm)',
+    ]) {
+      const r = classifyProduct({vendor: 'RCJ', productType: 'Chains', title});
+      expect(r.attributes.line).toBe('silver');
+      expect(r.metafields.metal_type).toBe('Sterling Silver');
+    }
+    const gold = classifyProduct({
+      vendor: 'RCJ',
+      productType: 'Chains',
+      title: 'Sterling Silver Yellow Gold Plated Round Link Paperclip Chain (4.10 mm)',
+    });
+    expect(gold.metafields.metal_type).toBe('Gold-Plated Sterling Silver');
+  });
+
   it('puts gold-plated sterling in Sterling Silver, never Fine Jewelry', () => {
     const r = rcj(
       '14k Yellow Gold Plated Sterling Silver Polished Hoop Earrings',

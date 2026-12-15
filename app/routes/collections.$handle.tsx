@@ -17,6 +17,7 @@ import {
   type CategoryTileGroup,
 } from '~/components/CategoryTiles';
 import {categoryGroupsFor} from '~/lib/catalog/menu';
+import {PRODUCT_LABELS_FRAGMENT} from '~/lib/fragments';
 import {
   ActiveFilterChips,
   CollectionFilters,
@@ -747,6 +748,7 @@ const COLLECTION_PRODUCT_ITEM_FRAGMENT = `#graphql
   }
   fragment ProductItem on Product {
     id
+    ...ProductLabels
     handle
     title
     featuredImage {
@@ -765,6 +767,7 @@ const COLLECTION_PRODUCT_ITEM_FRAGMENT = `#graphql
       }
     }
   }
+  ${PRODUCT_LABELS_FRAGMENT}
 ` as const;
 
 const COLLECTION_TYPE_PRODUCTS_QUERY = `#graphql

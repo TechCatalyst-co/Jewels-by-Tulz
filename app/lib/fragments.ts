@@ -251,3 +251,18 @@ export const FOOTER_QUERY = `#graphql
   }
   ${MENU_FRAGMENT}
 ` as const;
+
+/** Metal and diamond facts shown as labels on product pages and cards. */
+export const PRODUCT_LABELS_FRAGMENT = `#graphql
+  fragment ProductLabels on Product {
+    metalType: metafield(namespace: "custom", key: "metal_type") {
+      value
+    }
+    goldPurity: metafield(namespace: "custom", key: "gold_purity") {
+      value
+    }
+    diamondOrigin: metafield(namespace: "custom", key: "diamond_origin") {
+      value
+    }
+  }
+` as const;

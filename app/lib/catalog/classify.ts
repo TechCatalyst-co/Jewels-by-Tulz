@@ -186,6 +186,8 @@ export function classifyAttributes(product: ProductInput): ProductAttributes {
   const isToo = TOO_VENDORS.includes(vendor);
   const sterling = /\bsterling\b|\b925\b/.test(t);
   const plated = /\bplated\b|\bvermeil\b/.test(t);
+  // Rhodium and ruthenium plating are ordinary silver finishes, not gold.
+  const goldPlated = /\bgold[- ]plated?\b|\bvermeil\b/.test(t);
   const karatMatch = t.match(/\b(10|14|18)\s?k(?:t|arat)?\b/);
 
   let line: ProductLine | null = null;
@@ -199,7 +201,7 @@ export function classifyAttributes(product: ProductInput): ProductAttributes {
   } else if (isRcj) {
     if (sterling) {
       line = 'silver';
-      metal = plated ? 'Gold-Plated Sterling Silver' : 'Sterling Silver';
+      metal = goldPlated ? 'Gold-Plated Sterling Silver' : 'Sterling Silver';
     } else if (plated) {
       reviewReason = 'Plated, but the base metal is not named';
     } else if (karatMatch) {

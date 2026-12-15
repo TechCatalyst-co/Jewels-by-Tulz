@@ -1,4 +1,5 @@
 import {SlidersHorizontal, X} from 'lucide-react';
+import {sizingLabelFor, sizingTypeFor} from '~/lib/catalog/sizing';
 import {Form, Link, useLocation} from 'react-router';
 import type {ProductFilter} from '@shopify/hydrogen/storefront-api-types';
 import {Aside, useAside} from '~/components/Aside';
@@ -87,11 +88,7 @@ function isProductTypeFilter(filter: AvailableFilter) {
 }
 
 function collectionSizingType(collectionTitle: string) {
-  const hasRing = /\bring(s)?\b/i.test(collectionTitle);
-  const hasLengthProduct = /\b(chain|necklace)(s)?\b/i.test(collectionTitle);
-  if (hasRing === hasLengthProduct) return undefined;
-  if (hasRing) return 'ring';
-  return /\bchain(s)?\b/i.test(collectionTitle) ? 'chain' : 'necklace';
+  return sizingTypeFor(collectionTitle);
 }
 
 function sizingLabel(
@@ -99,10 +96,11 @@ function sizingLabel(
   optionName: string,
   collectionTitle?: string,
 ) {
-  const type = productType ?? (collectionTitle ? collectionSizingType(collectionTitle) : undefined);
-  if (/ring/i.test(type ?? '')) return 'Ring size';
-  if (/chain|necklace/i.test(type ?? '')) return 'Length';
-  return optionName;
+  // An active product type wins; otherwise the collection title decides.
+  return sizingLabelFor(
+    sizingTypeFor(productType) ?? sizingTypeFor(collectionTitle),
+    optionName,
+  );
 }
 
 function productTypeLabel(

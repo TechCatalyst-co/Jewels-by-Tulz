@@ -1,3 +1,4 @@
+import {PRODUCT_LABELS_FRAGMENT} from '~/lib/fragments';
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/_index';
 import {Suspense} from 'react';
@@ -136,6 +137,7 @@ function RecommendedProducts({
 const RECOMMENDED_PRODUCTS_QUERY = `#graphql
   fragment RecommendedProduct on Product {
     id
+    ...ProductLabels
     title
     handle
     priceRange {
@@ -160,4 +162,5 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
       }
     }
   }
+  ${PRODUCT_LABELS_FRAGMENT}
 ` as const;
