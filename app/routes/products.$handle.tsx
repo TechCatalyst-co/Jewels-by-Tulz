@@ -181,36 +181,41 @@ export default function Product() {
     <div className="product">
       <ProductImage image={selectedVariant?.image} />
       <div className="product-main">
-        <h1>{title}</h1>
+        <h1 className="product-title">{title}</h1>
         <ProductLabels product={product} variant="page" />
-        <WishlistButton
-          product={{
-            id: product.id,
-            handle: product.handle,
-            title: product.title,
-            imageUrl: selectedVariant?.image?.url,
-            imageAlt: selectedVariant?.image?.altText,
-            imageWidth: selectedVariant?.image?.width,
-            imageHeight: selectedVariant?.image?.height,
-          }}
-        />
         <ProductPrice
           price={selectedVariant?.price}
           compareAtPrice={selectedVariant?.compareAtPrice}
         />
-        <br />
         <ProductForm
           productOptions={productOptions}
           selectedVariant={selectedVariant}
+          secondaryAction={
+            <WishlistButton
+              product={{
+                id: product.id,
+                handle: product.handle,
+                title: product.title,
+                imageUrl: selectedVariant?.image?.url,
+                imageAlt: selectedVariant?.image?.altText,
+                imageWidth: selectedVariant?.image?.width,
+                imageHeight: selectedVariant?.image?.height,
+              }}
+            />
+          }
         />
-        <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
+        {descriptionHtml ? (
+          <section
+            className="product-description"
+            aria-labelledby="product-description-title"
+          >
+            <h2 id="product-description-title">Description</h2>
+            <div
+              className="product-description-body"
+              dangerouslySetInnerHTML={{__html: descriptionHtml}}
+            />
+          </section>
+        ) : null}
       </div>
       <Analytics.ProductView
         data={{
