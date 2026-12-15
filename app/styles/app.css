@@ -4100,3 +4100,209 @@ button.reset:hover:not(:has(> *)) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Terms of Service and Privacy Policy (/policies/terms-and-privacy)
+   Long-form text uses the readable serif (--font-sans) at 18px with a
+   ~70 character measure; Cinzel is kept for headings only.
+   ------------------------------------------------------------------ */
+.legal-page {
+  --legal-gutter: clamp(20px, 5vw, 72px);
+  background: var(--color-background-light);
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.75;
+  padding: clamp(40px, 6vw, 72px) var(--legal-gutter) clamp(56px, 7vw, 96px);
+}
+
+.legal-hero {
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin: 0 auto clamp(40px, 5vw, 64px);
+  max-width: 820px;
+  padding-bottom: clamp(32px, 4vw, 48px);
+  text-align: center;
+}
+
+.legal-eyebrow {
+  /* Deep gold: 4.8:1 on white, passes for small text. */
+  color: var(--color-focus-ring);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  margin: 0 0 16px;
+  text-transform: uppercase;
+}
+
+.legal-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.6vw, 54px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  margin: 0 0 24px;
+  text-wrap: balance;
+}
+
+.legal-lead {
+  color: var(--color-text-muted);
+  font-size: clamp(18px, 1.6vw, 20px);
+  line-height: 1.7;
+  margin: 0 auto;
+  max-width: 640px;
+}
+
+.legal-layout {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 auto;
+  max-width: 1040px;
+}
+
+.legal-toc {
+  background: #faf6ec;
+  border: 1px solid var(--color-border-subtle);
+  padding: 20px 24px;
+}
+
+.legal-toc-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  margin: 0 0 10px;
+  text-transform: uppercase;
+}
+
+.legal-toc ol {
+  counter-reset: legal-toc;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legal-toc li {
+  counter-increment: legal-toc;
+}
+
+.legal-toc a {
+  color: var(--color-dark);
+  display: flex;
+  font-size: 17px;
+  gap: 10px;
+  line-height: 1.4;
+  /* 44px tall rows keep the links easy to tap. */
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+}
+
+.legal-toc a::before {
+  color: var(--color-focus-ring);
+  content: counter(legal-toc, decimal-leading-zero);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.legal-toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.legal-body {
+  max-width: 68ch;
+  min-width: 0;
+}
+
+.legal-section {
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: clamp(32px, 4vw, 44px);
+  padding-bottom: clamp(32px, 4vw, 44px);
+  /* Leave room for the sticky header when jumping to a section. */
+  scroll-margin-top: 120px;
+}
+
+.legal-section h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 18px;
+  scroll-margin-top: 120px;
+}
+
+/* Override the global p { 1rem / 1.4 } so body text reads at 18px / 1.75. */
+.legal-section p,
+.legal-contact p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.legal-section p {
+  margin: 0 0 1.1em;
+}
+
+.legal-section p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-contact {
+  align-items: flex-start;
+  background: var(--color-primary-gradient);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(24px, 4vw, 36px);
+}
+
+.legal-contact h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.legal-contact p {
+  margin: 0;
+}
+
+.legal-contact-button {
+  align-items: center;
+  background: var(--color-dark);
+  border-radius: 2px;
+  /* White on #1a1d1a: 17:1. */
+  color: #fff;
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 15px;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 32px;
+  text-decoration: none;
+  transition: background-color var(--motion-base) ease-in;
+}
+
+.legal-contact-button:hover {
+  background: color-mix(in srgb, var(--color-dark) 82%, #fff);
+}
+
+.legal-contact-button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
+
+@media (min-width: 900px) {
+  .legal-layout {
+    align-items: start;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .legal-toc {
+    position: sticky;
+    top: 120px;
+  }
+}
