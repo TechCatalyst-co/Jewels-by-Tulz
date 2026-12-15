@@ -79,7 +79,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   }
 
   const url = new URL(request.url);
-  const paginationVariables = getPaginationVariables(request, {pageBy: 25});
+  const paginationVariables = getPaginationVariables(request, {pageBy: PAGE_SIZE});
   const activeFilters = getCollectionFilters(url.searchParams);
   const sort = getCollectionSort(url.searchParams);
   // Only block on the first product page. The collection-wide sizing scan is
@@ -134,10 +134,26 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: firstCollection});
 
+  // The Storefront API has no product total, so count matching products in a
+  // deferred scan; the page renders first and the "of N" fills in when ready.
+  const totalPages: Promise<number | null> = typeFilteredPagination
+    ? Promise.resolve(typeFilteredPagination.totalPages)
+    : countCollectionProducts(storefront, handle, activeFilters)
+        .then((count) => Math.max(1, Math.ceil(count / PAGE_SIZE)))
+        .catch((error: unknown) => {
+          console.error(error);
+          return null;
+        });
+  const currentPage = firstCollection.products.pageInfo.hasPreviousPage
+    ? parsePage(url.searchParams.get('page'))
+    : 1;
+
   return {
     collection: firstCollection,
     filterSizingData,
     typeFilteredPagination,
+    totalPages,
+    currentPage,
     activeFilters,
     sortBy: sort.value,
     preservedParams: Array.from(url.searchParams).filter(
@@ -149,9 +165,52 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
         key !== 'direction' &&
         key !== 'cursor' &&
         key !== 'type_page' &&
+        key !== 'page' &&
         key !== 'sort_by',
     ),
   };
+}
+
+// 24 divides evenly into 2, 3 and 4 columns, so every full page ends on a
+// complete row at any grid width.
+const PAGE_SIZE = 24;
+
+async function countCollectionProducts(
+  storefront: Route.LoaderArgs['context']['storefront'],
+  handle: string,
+  filters: ProductFilter[],
+) {
+  let count = 0;
+  let after: string | undefined;
+
+  while (true) {
+    const {collection} = await storefront.query(COLLECTION_PRODUCT_COUNT_QUERY, {
+      cache: storefront.CacheShort(),
+      variables: {
+        handle,
+        first: 250,
+        after,
+        filters: filters.length ? filters : undefined,
+      },
+    });
+    if (!collection) break;
+
+    count += collection.products.nodes.length;
+    if (!collection.products.pageInfo.hasNextPage) break;
+    after = collection.products.pageInfo.endCursor ?? undefined;
+    if (!after) break;
+  }
+
+  return count;
+}
+
+function withPage(url: string, page: number) {
+  const [path, query = ''] = url.split('?');
+  const params = new URLSearchParams(query);
+  if (page <= 1) params.delete('page');
+  else params.set('page', String(page));
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
 }
 
 function parsePage(value: string | null) {
@@ -176,13 +235,13 @@ async function loadProductsByType({
   reverse: boolean;
   page: number;
 }) {
-  const pageSize = 25;
-  const matchLimit = page * pageSize + 1;
+  const pageSize = PAGE_SIZE;
   const matches: ProductItemFragment[] = [];
   let after: string | undefined;
   let hasNextPage = true;
 
-  while (hasNextPage && matches.length < matchLimit) {
+  // Scan the whole collection so the total page count is known.
+  while (hasNextPage) {
     const {collection} = await storefront.query(COLLECTION_TYPE_PRODUCTS_QUERY, {
       cache: storefront.CacheShort(),
       variables: {
@@ -198,7 +257,6 @@ async function loadProductsByType({
 
     for (const edge of collection.products.edges) {
       if (edge.node.productType === productType) matches.push(edge.node);
-      if (matches.length >= matchLimit) break;
     }
 
     hasNextPage = collection.products.pageInfo.hasNextPage;
@@ -212,6 +270,7 @@ async function loadProductsByType({
     nodes: matches.slice(offset, offset + pageSize),
     hasPreviousPage: page > 1,
     hasNextPage: matches.length > offset + pageSize,
+    totalPages: Math.max(1, Math.ceil(matches.length / pageSize)),
   };
 }
 
@@ -447,6 +506,8 @@ export default function Collection() {
     collection,
     filterSizingData,
     typeFilteredPagination,
+    totalPages,
+    currentPage,
     activeFilters,
     sortBy,
     preservedParams,
@@ -534,6 +595,8 @@ export default function Collection() {
                 hasNextPage={typeFilteredPagination.hasNextPage}
                 previousPageUrl={previousTypePageUrl}
                 nextPageUrl={nextTypePageUrl}
+                currentPage={typeFilteredPagination.page}
+                totalPages={typeFilteredPagination.totalPages}
                 className="collection-pagination--bottom"
               />
             </>
@@ -543,13 +606,32 @@ export default function Collection() {
               resourcesClassName="products-grid"
               showNavigation={false}
               footerControls={({hasPreviousPage, hasNextPage, previousPageUrl, nextPageUrl}) => (
-                <CollectionPagination
-                  hasPreviousPage={hasPreviousPage}
-                  hasNextPage={hasNextPage}
-                  previousPageUrl={previousPageUrl}
-                  nextPageUrl={nextPageUrl}
-                  className="collection-pagination--bottom"
-                />
+                <Suspense
+                  fallback={
+                    <CollectionPagination
+                      hasPreviousPage={hasPreviousPage}
+                      hasNextPage={hasNextPage}
+                      previousPageUrl={withPage(previousPageUrl, currentPage - 1)}
+                      nextPageUrl={withPage(nextPageUrl, currentPage + 1)}
+                      currentPage={currentPage}
+                      className="collection-pagination--bottom"
+                    />
+                  }
+                >
+                  <Await resolve={totalPages}>
+                    {(pages) => (
+                      <CollectionPagination
+                        hasPreviousPage={hasPreviousPage}
+                        hasNextPage={hasNextPage}
+                        previousPageUrl={withPage(previousPageUrl, currentPage - 1)}
+                        nextPageUrl={withPage(nextPageUrl, currentPage + 1)}
+                        currentPage={currentPage}
+                        totalPages={pages ?? undefined}
+                        className="collection-pagination--bottom"
+                      />
+                    )}
+                  </Await>
+                </Suspense>
               )}
             >
               {({node: product, index}) => (
@@ -584,7 +666,7 @@ function CollectionFiltersLoading() {
   );
 }
 
-const PRODUCT_ITEM_FRAGMENT = `#graphql
+const COLLECTION_PRODUCT_ITEM_FRAGMENT = `#graphql
   fragment MoneyProductItem on MoneyV2 {
     amount
     currencyCode
@@ -612,7 +694,7 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
 ` as const;
 
 const COLLECTION_TYPE_PRODUCTS_QUERY = `#graphql
-  ${PRODUCT_ITEM_FRAGMENT}
+  ${COLLECTION_PRODUCT_ITEM_FRAGMENT}
   query CollectionTypeProducts(
     $handle: String!
     $first: Int!
@@ -636,6 +718,29 @@ const COLLECTION_TYPE_PRODUCTS_QUERY = `#graphql
             ...ProductItem
             productType
           }
+        }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+      }
+    }
+  }
+` as const;
+
+const COLLECTION_PRODUCT_COUNT_QUERY = `#graphql
+  query CollectionProductCount(
+    $handle: String!
+    $first: Int!
+    $after: String
+    $filters: [ProductFilter!]
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      products(first: $first, after: $after, filters: $filters) {
+        nodes {
+          id
         }
         pageInfo {
           hasNextPage
@@ -673,7 +778,7 @@ const COLLECTION_PRODUCT_TYPES_QUERY = `#graphql
 
 // NOTE: https://shopify.dev/docs/api/storefront/2022-04/objects/collection
 const COLLECTION_QUERY = `#graphql
-  ${PRODUCT_ITEM_FRAGMENT}
+  ${COLLECTION_PRODUCT_ITEM_FRAGMENT}
   query Collection(
     $handle: String!
     $country: CountryCode

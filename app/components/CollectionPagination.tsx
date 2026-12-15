@@ -54,6 +54,8 @@ type CollectionPaginationProps = {
   hasNextPage: boolean;
   previousPageUrl: string;
   nextPageUrl: string;
+  currentPage?: number;
+  totalPages?: number;
   className?: string;
 };
 
@@ -62,6 +64,8 @@ export function CollectionPagination({
   hasNextPage,
   previousPageUrl,
   nextPageUrl,
+  currentPage,
+  totalPages,
   className,
 }: CollectionPaginationProps) {
   if (!hasPreviousPage && !hasNextPage) {
@@ -83,6 +87,13 @@ export function CollectionPagination({
             <span aria-hidden="true">&lt;</span> Previous
           </PaginationLink>
         </li>
+
+        {currentPage ? (
+          <li className="pagination-status" aria-current="page">
+            Page {totalPages ? Math.min(currentPage, totalPages) : currentPage}
+            {totalPages ? ` of ${totalPages}` : null}
+          </li>
+        ) : null}
 
         <li className="pagination-next">
           <PaginationLink
