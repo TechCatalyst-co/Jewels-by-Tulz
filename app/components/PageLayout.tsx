@@ -169,12 +169,7 @@ function MobileMenuAside({
 }) {
   return (
     <Aside type="mobile" heading="MENU">
-      <HeaderMenu
-        menu={header.menu}
-        viewport="mobile"
-        primaryDomainUrl={header.shop.primaryDomain.url}
-        publicStoreDomain={publicStoreDomain}
-      />
+      <HeaderMenu header={header} viewport="mobile" />
     </Aside>
   );
 }

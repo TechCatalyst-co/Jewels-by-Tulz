@@ -231,11 +231,21 @@ export default [
     plugins: {
       jest,
     },
+    // Tests run on Vitest (Jest-compatible API); Jest itself isn't
+    // installed, so name a version for the jest/* rules.
+    settings: {jest: {version: 29}},
     languageOptions: {
       globals: {
         ...globals.node,
         ...globals.jest,
       },
+    },
+  },
+  {
+    // Command-line scripts report by printing.
+    files: ['scripts/**'],
+    rules: {
+      'no-console': 'off',
     },
   },
   {
