@@ -1,5 +1,5 @@
 import {Link} from 'react-router';
-import welcomeImage from '~/assets/welcome-image.png';
+import welcomeImage from '~/assets/welcome-image.webp';
 import welcomeImageMobile from '~/assets/welcome-image-mobile.png';
 
 export function Hero() {
@@ -76,7 +76,9 @@ export function Hero() {
           .hero-image {
             display: block;
             object-fit: cover;
-            object-position: center;
+            /* Keep Tulz (left third of the photo) in frame when narrower
+               screens crop the sides. */
+            object-position: 18% 50%;
           }
           .hero-shade {
             z-index: -1;
