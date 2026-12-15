@@ -11,9 +11,12 @@ import type {ProductFragment} from 'storefrontapi.generated';
 export function ProductForm({
   productOptions,
   selectedVariant,
+  secondaryAction,
 }: {
   productOptions: MappedProductOptions[];
   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
+  /** Rendered beside the add-to-cart button, e.g. the wishlist toggle. */
+  secondaryAction?: React.ReactNode;
 }) {
   const navigate = useNavigate();
   const {open} = useAside();
@@ -54,8 +57,8 @@ export function ProductForm({
                       to={`/products/${handle}?${variantUriQuery}`}
                       style={{
                         border: selected
-                          ? '1px solid black'
-                          : '1px solid transparent',
+                          ? '2px solid var(--color-dark)'
+                          : '1px solid var(--color-border-subtle)',
                         opacity: available ? 1 : 0.3,
                       }}
                     >
@@ -77,8 +80,8 @@ export function ProductForm({
                       key={option.name + name}
                       style={{
                         border: selected
-                          ? '1px solid black'
-                          : '1px solid transparent',
+                          ? '2px solid var(--color-dark)'
+                          : '1px solid var(--color-border-subtle)',
                         opacity: available ? 1 : 0.3,
                       }}
                       disabled={!exists}
@@ -97,29 +100,32 @@ export function ProductForm({
                 }
               })}
             </div>
-            <br />
           </div>
         );
       })}
-      <AddToCartButton
-        disabled={!selectedVariant || !selectedVariant.availableForSale}
-        onClick={() => {
-          open('cart');
-        }}
-        lines={
-          selectedVariant
-            ? [
-                {
-                  merchandiseId: selectedVariant.id,
-                  quantity: 1,
-                  selectedVariant,
-                },
-              ]
-            : []
-        }
-      >
-        {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
-      </AddToCartButton>
+      <div className="product-actions">
+        <AddToCartButton
+          className="product-add-to-cart"
+          disabled={!selectedVariant || !selectedVariant.availableForSale}
+          onClick={() => {
+            open('cart');
+          }}
+          lines={
+            selectedVariant
+              ? [
+                  {
+                    merchandiseId: selectedVariant.id,
+                    quantity: 1,
+                    selectedVariant,
+                  },
+                ]
+              : []
+          }
+        >
+          {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
+        </AddToCartButton>
+        {secondaryAction}
+      </div>
     </div>
   );
 }

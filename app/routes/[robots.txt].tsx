@@ -55,7 +55,7 @@ function robotsTxtData({url}: {url?: string}) {
 
   return `
 User-agent: *
-${generalDisallowRules({sitemapUrl})}
+${generalDisallowRules()}
 
 # Google adsbot ignores robots.txt unless specifically named!
 User-agent: adsbot-google
@@ -69,24 +69,25 @@ Disallow: /search/?*
 # ChatGPT, Claude, Perplexity, Gemini and Copilot answers. Each named group
 # replaces the "*" group for that bot, so the same private-path rules repeat.
 ${AI_CRAWLERS.map((bot) => `User-agent: ${bot}`).join('\n')}
-${generalDisallowRules({sitemapUrl})}
+${generalDisallowRules()}
 
 User-agent: Nutch
 Disallow: /
 
 User-agent: AhrefsBot
 Crawl-delay: 10
-${generalDisallowRules({sitemapUrl})}
+${generalDisallowRules()}
 
 User-agent: AhrefsSiteAudit
 Crawl-delay: 10
-${generalDisallowRules({sitemapUrl})}
+${generalDisallowRules()}
 
 User-agent: MJ12bot
 Crawl-Delay: 10
 
 User-agent: Pinterest
 Crawl-delay: 1
+${sitemapUrl ? `\n# Applies to every crawler, so it is listed once.\nSitemap: ${sitemapUrl}` : ''}
 `.trim();
 }
 
@@ -94,7 +95,7 @@ Crawl-delay: 1
  * This function generates disallow rules that generally follow what Shopify's
  * Online Store has as defaults for their robots.txt
  */
-function generalDisallowRules({sitemapUrl}: {sitemapUrl?: string}) {
+function generalDisallowRules() {
   return `Disallow: /cart
 Disallow: /account
 Disallow: /wishlist
@@ -116,6 +117,5 @@ Disallow: /*/blogs/*%2B*
 Disallow: /*/blogs/*%2b*
 Disallow: /search
 Allow: /search/
-Disallow: /search/?*
-${sitemapUrl ? `Sitemap: ${sitemapUrl}` : ''}`;
+Disallow: /search/?*`;
 }
