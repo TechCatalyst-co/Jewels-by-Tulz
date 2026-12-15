@@ -52,13 +52,17 @@ export default function Collections() {
         connection={collections}
         resourcesClassName="collections-grid"
       >
-        {({node: collection, index}) => (
-          <CollectionItem
-            key={collection.id}
-            collection={collection}
-            index={index}
-          />
-        )}
+        {({node: collection, index}) =>
+          // Skip Shopify's "Home page" collection and any with no products yet.
+          collection.handle === 'frontpage' ||
+          !collection.products.nodes.length ? null : (
+            <CollectionItem
+              key={collection.id}
+              collection={collection}
+              index={index}
+            />
+          )
+        }
       </PaginatedResourceSection>
     </div>
   );
@@ -103,6 +107,12 @@ const COLLECTIONS_QUERY = `#graphql
       altText
       width
       height
+    }
+    # One product is enough to tell an empty collection apart.
+    products(first: 1) {
+      nodes {
+        id
+      }
     }
   }
   query StoreCollections(
