@@ -86,6 +86,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     throw redirect('/collections');
   }
 
+  // Shopify's built-in "Home page" collection is always empty here.
+  if (handle === 'frontpage') {
+    throw redirect('/collections/all', 301);
+  }
+
   const url = new URL(request.url);
   const paginationVariables = getPaginationVariables(request, {pageBy: PAGE_SIZE});
   const activeFilters = getCollectionFilters(url.searchParams);
