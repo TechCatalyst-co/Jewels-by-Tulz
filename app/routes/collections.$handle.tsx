@@ -9,6 +9,7 @@ import type {
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {CollectionPagination} from '~/components/CollectionPagination';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {PAGE_SIZE, parsePage, withPage} from '~/lib/pagination';
 import {ProductItem} from '~/components/ProductItem';
 import {
   ActiveFilterChips,
@@ -171,10 +172,6 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   };
 }
 
-// 24 divides evenly into 2, 3 and 4 columns, so every full page ends on a
-// complete row at any grid width.
-const PAGE_SIZE = 24;
-
 async function countCollectionProducts(
   storefront: Route.LoaderArgs['context']['storefront'],
   handle: string,
@@ -202,20 +199,6 @@ async function countCollectionProducts(
   }
 
   return count;
-}
-
-function withPage(url: string, page: number) {
-  const [path, query = ''] = url.split('?');
-  const params = new URLSearchParams(query);
-  if (page <= 1) params.delete('page');
-  else params.set('page', String(page));
-  const search = params.toString();
-  return search ? `${path}?${search}` : path;
-}
-
-function parsePage(value: string | null) {
-  const page = Number(value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
 async function loadProductsByType({
