@@ -101,24 +101,24 @@ export function Footer({
             <div className="footer-subbar">
               <span className="footer-copyright">
                 &copy; {/* TODO: wire dynamic copyright date / legal route */}
-                Jewels by Tulz | Powered by <a href="https://www.techcatalyst.co/" target="_blank" rel="noopener noreferrer"><b>TechCatalyst</b></a>
+                Jewels by Tulz | Powered by <a href="https://www.techcatalyst.co/" target="_blank" rel="noopener noreferrer"><b>TechCatalyst</b><span className="sr-only"> (opens in a new tab)</span></a>
               </span>
               <div className="footer-social">
                 <a
                   href="https://www.instagram.com/jewelsbytulz/"
-                  aria-label="Instagram"
+                  aria-label="Instagram (opens in a new tab)"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <FaInstagram size={18} />
+                  <FaInstagram size={18} aria-hidden="true" focusable="false" />
                 </a>
                 <a
                   href="https://www.tiktok.com/@jewels.by.tulz?_r=1&_t=ZT-91bY7TsnoHl"
-                  aria-label="TikTok"
+                  aria-label="TikTok (opens in a new tab)"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <SiTiktok size={18} />
+                  <SiTiktok size={18} aria-hidden="true" focusable="false" role="presentation" />
                 </a>
               </div>
             </div>

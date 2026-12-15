@@ -172,7 +172,9 @@ export function Hero() {
             letter-spacing: .06em;
             text-transform: uppercase;
           }
-          .hero-store-button:focus-visible,
+          /* Ring sits outside the buttons, on the dark shade (15:1). Inside the
+             yellow button a white ring was only 1.4:1. */
+          .hero-store-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
           .hero-image-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
           @media (max-width: 700px) {
             .hero { min-height: max(680px, 145vw); }
@@ -215,7 +217,7 @@ export function Hero() {
               white-space: nowrap;
             }
             .hero-shade {
-              background: linear-gradient(0deg, rgba(27, 18, 14, .82) 0%, rgba(27, 18, 14, .7) 20%, rgba(27, 18, 14, .48) 40%, rgba(27, 18, 14, .2) 58%, transparent 76%);
+              background: linear-gradient(0deg, rgba(27, 18, 14, .85) 0%, rgba(27, 18, 14, .76) 20%, rgba(27, 18, 14, .58) 40%, rgba(27, 18, 14, .26) 58%, transparent 76%);
             }
             .hero-content {
               justify-content: flex-end;
@@ -242,9 +244,9 @@ export function Hero() {
             .hero-store-buttons { gap: 10px; margin-top: 4px; }
             .hero-store-button { min-height: 56px; padding: 8px; }
             .hero-store-name { font-size: 9px; letter-spacing: .1em; }
+            .hero-store-button--primary .hero-store-name { font-size: 11px; letter-spacing: .08em; }
             .hero-store-action { font-size: 12px; }
           }
-            .hero-store-button--primary .hero-store-name { font-size: 11px; letter-spacing: .08em; }
           @media (min-width: 520px) and (max-width: 700px) {
             .hero { min-height: 100svh; }
             .hero-content { min-height: 100svh; padding-bottom: 11svh; }
