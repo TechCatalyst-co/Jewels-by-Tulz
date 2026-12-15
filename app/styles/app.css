@@ -54,6 +54,9 @@
   --color-light: #fff;
   --color-text-muted: #68675e;
   --color-accent-gold: #c29b38;
+  /* Deeper gold for focus rings: at least 3:1 on every light background
+     (WCAG 1.4.11). The lighter accent gold is only 1.9-2.6:1. */
+  --color-focus-ring: #8a6a1f;
   --font-display: 'Cinzel', Georgia, serif;
   --font-body: 'Cinzel', Georgia, serif;
   --font-sans: 'EB Garamond', Arial, sans-serif;
@@ -98,7 +101,7 @@ a {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -328,7 +331,8 @@ img {
 .free-gift-modal-input:focus {
   border-color: var(--color-accent-gold);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-gold) 25%, transparent);
-  outline: none;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .free-gift-modal-submit {
@@ -508,6 +512,30 @@ aside li {
   clip-path: inset(50%);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* Hidden until it receives keyboard focus, then shown top-left (WCAG 2.4.1). */
+.skip-link {
+  background: var(--color-dark);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  left: 12px;
+  padding: 12px 18px;
+  position: fixed;
+  text-decoration: none;
+  top: 12px;
+  transform: translateY(-200%);
+  z-index: 1000;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  transform: none;
+}
+#main-content:focus {
+  outline: none;
 }
 
 .overlay {
@@ -1986,7 +2014,7 @@ button.reset:hover:not(:has(> *)) {
 
 .featured-collection-link:focus-visible,
 .featured-collection-image-link:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -2162,7 +2190,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .about-action:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -2532,7 +2560,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .promo-widget-float:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -2566,7 +2594,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .promo-widget-hide:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -2715,7 +2743,8 @@ button.reset:hover:not(:has(> *)) {
 .promo-widget-input:focus {
   border-color: var(--color-accent-gold);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-gold) 25%, transparent);
-  outline: none;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .promo-widget-submit {
@@ -3084,7 +3113,7 @@ button.reset:hover:not(:has(> *)) {
 .collection-filter-panel :is(input, select, button, a):focus-visible,
 .collection-mobile-filter-trigger:focus-visible,
 .collection-active-filters a:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -3252,7 +3281,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .collection-pagination .pagination-button:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -3659,7 +3688,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .faq-action:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -3722,7 +3751,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .faq-question:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -3836,7 +3865,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .faq-contact-button:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 
@@ -3967,7 +3996,8 @@ button.reset:hover:not(:has(> *)) {
 .contact-field input:focus,
 .contact-field textarea:focus {
   border-color: var(--color-accent-gold);
-  outline: none;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .contact-submit {
@@ -4055,5 +4085,18 @@ button.reset:hover:not(:has(> *)) {
 
   .contact-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Respect the system "reduce motion" setting everywhere: animations and
+   transitions finish instantly instead of sliding or fading. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

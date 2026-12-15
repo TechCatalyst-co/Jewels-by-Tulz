@@ -12,6 +12,7 @@ import {CollectionFilters, ActiveFilterChips} from '~/components/CollectionFilte
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 import {breadcrumbJsonLd, getOrigin, seoMeta} from '~/lib/seo';
+import {PAGE_SIZE, parsePage, withPage} from '~/lib/pagination';
 
 export const meta: Route.MetaFunction = ({matches, location}) =>
   seoMeta({
@@ -27,7 +28,7 @@ export const meta: Route.MetaFunction = ({matches, location}) =>
 export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
   const url = new URL(request.url);
-  const paginationVariables = getPaginationVariables(request, {pageBy: 25});
+  const paginationVariables = getPaginationVariables(request, {pageBy: PAGE_SIZE});
   const activeFilters = getCollectionFilters(url.searchParams);
   const sort = getCollectionSort(url.searchParams);
   const productQuery = buildProductSearchQuery(activeFilters);
@@ -46,8 +47,22 @@ export async function loader({context, request}: Route.LoaderArgs) {
     },
   });
 
+  // The Storefront API has no product total, so count matching products in a
+  // deferred scan; the page renders first and the "of N" fills in when ready.
+  const totalPages: Promise<number | null> = countCatalogProducts(storefront, productQuery)
+    .then((count) => Math.max(1, Math.ceil(count / PAGE_SIZE)))
+    .catch((error: unknown) => {
+      console.error(error);
+      return null;
+    });
+  const currentPage = products.pageInfo.hasPreviousPage
+    ? parsePage(url.searchParams.get('page'))
+    : 1;
+
   return {
     products,
+    totalPages,
+    currentPage,
     filterMetadata,
     activeFilters,
     sortBy: sort.value,
@@ -59,14 +74,44 @@ export async function loader({context, request}: Route.LoaderArgs) {
         key !== 'before' &&
         key !== 'direction' &&
         key !== 'cursor' &&
+        key !== 'page' &&
         key !== 'sort_by',
     ),
   };
 }
 
+async function countCatalogProducts(
+  storefront: Route.LoaderArgs['context']['storefront'],
+  query: string,
+) {
+  let count = 0;
+  let after: string | undefined;
+
+  while (true) {
+    const {products} = await storefront.query(CATALOG_COUNT_QUERY, {
+      cache: storefront.CacheShort(),
+      variables: {first: 250, after, query: query || undefined},
+    });
+
+    count += products.nodes.length;
+    if (!products.pageInfo.hasNextPage) break;
+    after = products.pageInfo.endCursor ?? undefined;
+    if (!after) break;
+  }
+
+  return count;
+}
+
 export default function AllCollection() {
-  const {products, filterMetadata, activeFilters, sortBy, preservedParams} =
-    useLoaderData<typeof loader>();
+  const {
+    products,
+    totalPages,
+    currentPage,
+    filterMetadata,
+    activeFilters,
+    sortBy,
+    preservedParams,
+  } = useLoaderData<typeof loader>();
   const location = useLocation();
   const navigation = useNavigation();
   const isLoading = navigation.state !== 'idle' && navigation.location?.pathname === location.pathname;
@@ -107,15 +152,26 @@ export default function AllCollection() {
             connection={products}
             resourcesClassName="products-grid"
             showNavigation={false}
-            footerControls={({hasPreviousPage, hasNextPage, previousPageUrl, nextPageUrl}) => (
-              <CollectionPagination
-                hasPreviousPage={hasPreviousPage}
-                hasNextPage={hasNextPage}
-                previousPageUrl={previousPageUrl}
-                nextPageUrl={nextPageUrl}
-                className="collection-pagination--bottom"
-              />
-            )}
+            footerControls={({hasPreviousPage, hasNextPage, previousPageUrl, nextPageUrl}) => {
+              const pagination = (pages?: number) => (
+                <CollectionPagination
+                  hasPreviousPage={hasPreviousPage}
+                  hasNextPage={hasNextPage}
+                  previousPageUrl={withPage(previousPageUrl, currentPage - 1)}
+                  nextPageUrl={withPage(nextPageUrl, currentPage + 1)}
+                  currentPage={currentPage}
+                  totalPages={pages}
+                  className="collection-pagination--bottom"
+                />
+              );
+              return (
+                <Suspense fallback={pagination()}>
+                  <Await resolve={totalPages}>
+                    {(pages) => pagination(pages ?? undefined)}
+                  </Await>
+                </Suspense>
+              );
+            }}
           >
             {({node: product, index}) => (
               <ProductItem
@@ -289,6 +345,26 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
       }
       maxVariantPrice {
         ...AllCollectionMoneyItem
+      }
+    }
+  }
+` as const;
+
+const CATALOG_COUNT_QUERY = `#graphql
+  query CatalogCount(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int!
+    $after: String
+    $query: String
+  ) @inContext(country: $country, language: $language) {
+    products(first: $first, after: $after, query: $query) {
+      nodes {
+        id
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
       }
     }
   }
