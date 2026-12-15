@@ -1,6 +1,17 @@
 import {Link} from 'react-router';
 
-const collections = [
+type FeaturedCollection = {
+  name: string;
+  href: string;
+  image: string;
+  imageAlt: string;
+  callToAction: string;
+  subtitle?: string;
+  note?: string;
+  tagline?: string[];
+};
+
+const collections: FeaturedCollection[] = [
   {
     name: 'Jewels by Tulz',
     href: '/collections/fine-jewelry',
@@ -10,10 +21,13 @@ const collections = [
   },
   {
     name: 'Jewels by Tulz Too',
-    href: '/collections/fine-inspired-jewelry',
+    href: '/collections/gold-layered-plus',
     image: '/featured-fine-inspired.jpg',
     imageAlt: 'Close-up of layered delicate gold necklaces',
-    callToAction: 'Explore the fine-inspired jewelry',
+    callToAction: 'Explore Gold-Layered Plus',
+    subtitle: 'Premium Gold-Layered Plus Collection',
+    note: '(best alternative to fine jewelry)',
+    tagline: ['The Look of Fine Jewelry.', 'Without the Fine\u2011Jewelry Price.'],
   },
 ];
 
@@ -41,6 +55,21 @@ export function FeaturedCollections() {
               </Link>
               <div className="featured-collection-copy">
                 <h3>{collection.name}</h3>
+                {collection.subtitle && (
+                  <p className="featured-collection-subtitle">
+                    {collection.subtitle}
+                    {collection.note && (
+                      <span className="featured-collection-note">{collection.note}</span>
+                    )}
+                  </p>
+                )}
+                {collection.tagline && (
+                  <p className="featured-collection-tagline">
+                    {collection.tagline.map((line) => (
+                      <span key={line}>{line}</span>
+                    ))}
+                  </p>
+                )}
                 <Link className="featured-collection-link" to={collection.href}>
                   {collection.callToAction}
                   <span aria-hidden="true">→</span>

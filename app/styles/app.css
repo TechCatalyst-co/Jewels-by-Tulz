@@ -1931,6 +1931,39 @@ button.reset:hover:not(:has(> *)) {
   margin: 0 0 10px;
 }
 
+.featured-collection-subtitle {
+  color: var(--color-dark);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  margin: -4px 0 8px;
+  text-transform: uppercase;
+}
+
+.featured-collection-note {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+  text-transform: none;
+}
+
+.featured-collection-tagline {
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.4;
+  margin: 0 0 14px;
+}
+
+.featured-collection-tagline span {
+  display: block;
+}
+
 .featured-collection-link {
   align-items: center;
   border-bottom: 1px solid var(--color-background-subtle);
@@ -2325,6 +2358,15 @@ button.reset:hover:not(:has(> *)) {
 
   .featured-collection h3 {
     font-size: 25px;
+  }
+
+  .featured-collection-subtitle {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .featured-collection-tagline {
+    font-size: 19px;
   }
 
   .featured-categories {

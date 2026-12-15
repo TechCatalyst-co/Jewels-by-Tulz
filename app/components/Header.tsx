@@ -101,7 +101,7 @@ export function HeaderMenu({
             <NavLink onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
             <NavLink onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
             <NavLink onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-            <NavLink onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
+            <NavLink onClick={close} prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
           </section>
           <section className="header-mega-column" aria-labelledby="header-mega-shop-all">
             <h2 id="header-mega-shop-all">Shop all</h2>
@@ -148,7 +148,7 @@ export function HeaderMenu({
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
+          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
           <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
         </>
       )}
@@ -158,11 +158,11 @@ export function HeaderMenu({
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
         <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-inspired-jewelry">Fine-Inspired Jewelry</NavLink>
+        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
         {shopMenu}
       </>}
       {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (['contact', 'catalog', 'home', 'jewels by tulz', 'jewels by tulz too', 'fine-inspired jewelry', 'fine jewelry', 'shop', 'faq'].includes(item.title.toLowerCase())) return null;
+        if (['contact', 'catalog', 'home', 'jewels by tulz', 'jewels by tulz too', 'fine-inspired jewelry', 'gold-layered plus', 'fine jewelry', 'shop', 'faq'].includes(item.title.toLowerCase())) return null;
         const itemUrl = item.url;
         if (typeof itemUrl !== 'string' || itemUrl.length === 0) return null;
 
