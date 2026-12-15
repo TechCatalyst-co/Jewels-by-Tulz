@@ -2,7 +2,10 @@ import {PRODUCT_LABELS_FRAGMENT} from '~/lib/fragments';
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/_index';
 import {Suspense} from 'react';
-import type {RecommendedProductsQuery} from 'storefrontapi.generated';
+import type {
+  RecommendedProductFragment,
+  RecommendedProductsQuery,
+} from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
 import {Hero} from '~/components/Hero';
 import {PromoDiscountWidget} from '~/components/PromoDiscountWidget';
@@ -15,8 +18,7 @@ import {getOrigin, seoMeta, siteJsonLd, SITE} from '~/lib/seo';
 export const meta: Route.MetaFunction = ({matches}) => {
   const origin = getOrigin(matches);
   const root = matches.find((m) => m?.id === 'root')?.loaderData as
-    | {logoUrl?: string}
-    | undefined;
+    {logoUrl?: string} | undefined;
   return seoMeta({
     matches,
     title: `${SITE.name} | ${SITE.tagline}`,
@@ -88,7 +90,6 @@ export default function Homepage() {
       <FeaturedCollections />
 
       <FeaturedCategories />
-
     </div>
   );
 }
@@ -111,23 +112,30 @@ function RecommendedProducts({
       </div>
       <Suspense fallback={<div>Loading...</div>}>
         <Await resolve={products}>
-          {(response) => (
-            <div className="recommended-products-grid">
-              {response?.products.nodes.length
-                ? response.products.nodes.map((product) => (
+          {(response) => {
+            // Keep the hand-picked order; skip any product that is missing
+            // or unpublished.
+            const picks = response
+              ? [response.p1, response.p2, response.p3, response.p4].filter(
+                  (p): p is RecommendedProductFragment => Boolean(p),
+                )
+              : [];
+            return (
+              <div className="recommended-products-grid">
+                {picks.length ? (
+                  picks.map((product) => (
                     <ProductItem
                       key={product.id}
                       product={product}
                       loading="lazy"
                     />
                   ))
-                : (
-                    <p className="products-empty">
-                      New pieces are on their way.
-                    </p>
-                  )}
-            </div>
-          )}
+                ) : (
+                  <p className="products-empty">New pieces are on their way.</p>
+                )}
+              </div>
+            );
+          }}
         </Await>
       </Suspense>
     </section>
@@ -156,10 +164,21 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
   }
   query RecommendedProducts ($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    products(first: 4, sortKey: UPDATED_AT, reverse: true) {
-      nodes {
-        ...RecommendedProduct
-      }
+    p1: product(
+      handle: "lab-grown-round-diamond-tennis-bracelet-in-14k-white-gold-3-cctw-f-g-vs2-si1-29649"
+    ) {
+      ...RecommendedProduct
+    }
+    p2: product(
+      handle: "3-cttw-certified-igi-lab-grown-round-diamond-stud-earrings-14k-white-gold-g-vs2-80779"
+    ) {
+      ...RecommendedProduct
+    }
+    p3: product(handle: "crescent-glow-set-9778") {
+      ...RecommendedProduct
+    }
+    p4: product(handle: "azure-curve-jewelry-set-6917") {
+      ...RecommendedProduct
     }
   }
   ${PRODUCT_LABELS_FRAGMENT}

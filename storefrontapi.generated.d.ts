@@ -459,31 +459,66 @@ export type RecommendedProductsQueryVariables = StorefrontAPI.Exact<{
 }>;
 
 export type RecommendedProductsQuery = {
-  products: {
-    nodes: Array<
-      Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
-        priceRange: {
-          minVariantPrice: Pick<
-            StorefrontAPI.MoneyV2,
-            'amount' | 'currencyCode'
-          >;
-        };
-        featuredImage?: StorefrontAPI.Maybe<
-          Pick<
-            StorefrontAPI.Image,
-            'id' | 'url' | 'altText' | 'width' | 'height'
-          >
-        >;
-        metalType?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
-        goldPurity?: StorefrontAPI.Maybe<
-          Pick<StorefrontAPI.Metafield, 'value'>
-        >;
-        diamondOrigin?: StorefrontAPI.Maybe<
-          Pick<StorefrontAPI.Metafield, 'value'>
-        >;
-      }
-    >;
-  };
+  p1?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+      priceRange: {
+        minVariantPrice: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+      };
+      featuredImage?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+      metalType?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      goldPurity?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      diamondOrigin?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+    }
+  >;
+  p2?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+      priceRange: {
+        minVariantPrice: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+      };
+      featuredImage?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+      metalType?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      goldPurity?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      diamondOrigin?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+    }
+  >;
+  p3?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+      priceRange: {
+        minVariantPrice: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+      };
+      featuredImage?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+      metalType?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      goldPurity?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      diamondOrigin?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+    }
+  >;
+  p4?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Product, 'id' | 'title' | 'handle'> & {
+      priceRange: {
+        minVariantPrice: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+      };
+      featuredImage?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+      >;
+      metalType?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      goldPurity?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      diamondOrigin?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+    }
+  >;
 };
 
 export type ArticleQueryVariables = StorefrontAPI.Exact<{
@@ -1600,7 +1635,7 @@ interface GeneratedQueryTypes {
     return: LlmsTxtQuery;
     variables: LlmsTxtQueryVariables;
   };
-  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    ...ProductLabels\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n  }\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    products(first: 4, sortKey: UPDATED_AT, reverse: true) {\n      nodes {\n        ...RecommendedProduct\n      }\n    }\n  }\n  #graphql\n  fragment ProductLabels on Product {\n    metalType: metafield(namespace: "custom", key: "metal_type") {\n      value\n    }\n    goldPurity: metafield(namespace: "custom", key: "gold_purity") {\n      value\n    }\n    diamondOrigin: metafield(namespace: "custom", key: "diamond_origin") {\n      value\n    }\n  }\n\n': {
+  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    ...ProductLabels\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n  }\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    p1: product(\n      handle: "lab-grown-round-diamond-tennis-bracelet-in-14k-white-gold-3-cctw-f-g-vs2-si1-29649"\n    ) {\n      ...RecommendedProduct\n    }\n    p2: product(\n      handle: "3-cttw-certified-igi-lab-grown-round-diamond-stud-earrings-14k-white-gold-g-vs2-80779"\n    ) {\n      ...RecommendedProduct\n    }\n    p3: product(handle: "crescent-glow-set-9778") {\n      ...RecommendedProduct\n    }\n    p4: product(handle: "azure-curve-jewelry-set-6917") {\n      ...RecommendedProduct\n    }\n  }\n  #graphql\n  fragment ProductLabels on Product {\n    metalType: metafield(namespace: "custom", key: "metal_type") {\n      value\n    }\n    goldPurity: metafield(namespace: "custom", key: "gold_purity") {\n      value\n    }\n    diamondOrigin: metafield(namespace: "custom", key: "diamond_origin") {\n      value\n    }\n  }\n\n': {
     return: RecommendedProductsQuery;
     variables: RecommendedProductsQueryVariables;
   };
