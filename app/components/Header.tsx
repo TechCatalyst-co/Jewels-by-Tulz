@@ -1,4 +1,4 @@
-import {Suspense, useRef, useState} from 'react';
+import {Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {Await, NavLink, useAsyncValue} from 'react-router';
 import {
   type CartViewPayload,
@@ -8,6 +8,11 @@ import {
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {useWishlist} from '~/components/Wishlist';
+import {
+  type MenuColumn,
+  type MenuItem,
+  visibleMenu,
+} from '~/lib/catalog/menu';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -24,168 +29,269 @@ export function Header({
   cart,
   publicStoreDomain,
 }: HeaderProps) {
-  const {menu} = header;
-
   return (
     <header className="header">
       <HeaderMenuMobileToggle />
       <NavLink className="header-brand" prefetch="intent" to="/" end>
         <strong>Jewels by Tulz</strong>
       </NavLink>
-      <HeaderMenu
-        menu={menu}
-        viewport="desktop"
-        primaryDomainUrl={header.shop.primaryDomain.url}
-        publicStoreDomain={publicStoreDomain}
-      />
+      <HeaderMenu header={header} viewport="desktop" />
       <HeaderCtas cart={cart} isLoggedIn={isLoggedIn} />
     </header>
   );
 }
 
 export function HeaderMenu({
-  menu,
-  primaryDomainUrl,
+  header,
   viewport,
-  publicStoreDomain,
 }: {
-  menu: HeaderProps['header']['menu'];
-  primaryDomainUrl: HeaderProps['header']['shop']['primaryDomain']['url'];
+  header: HeaderProps['header'];
   viewport: Viewport;
-  publicStoreDomain: HeaderProps['publicStoreDomain'];
 }) {
-  const className = `header-menu-${viewport}`;
-  const {close} = useAside();
-  const [shopOpen, setShopOpen] = useState(false);
-  const shopCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openShopMenu = () => {
-    if (shopCloseTimer.current) clearTimeout(shopCloseTimer.current);
-    setShopOpen(true);
+  const nodes = header.menuCollections?.nodes;
+  const items = useMemo(
+    () =>
+      visibleMenu(
+        nodes
+          ? new Set(
+              nodes
+                .filter((node) => node.products.nodes.length > 0)
+                .map((node) => node.handle),
+            )
+          : null,
+      ),
+    [nodes],
+  );
+  return viewport === 'desktop' ? (
+    <DesktopMenu items={items} />
+  ) : (
+    <MobileMenu items={items} />
+  );
+}
+
+/**
+ * Desktop mega-menu (disclosure pattern): each section is a link plus a
+ * toggle button with aria-expanded. Opens on hover or on the button;
+ * Escape closes it and returns focus to the button.
+ */
+function DesktopMenu({items}: {items: MenuItem[]}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
   };
-  const scheduleShopMenuClose = () => {
-    if (shopCloseTimer.current) clearTimeout(shopCloseTimer.current);
-    shopCloseTimer.current = setTimeout(() => setShopOpen(false), 250);
+  const openNow = (index: number) => {
+    cancelClose();
+    setOpen(index);
+  };
+  const closeSoon = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpen(null), 200);
   };
 
-  const shopMenu = (
-    <div
-      className={`header-shop-menu${shopOpen ? ' is-open' : ''}`}
-      onMouseEnter={openShopMenu}
-      onMouseLeave={scheduleShopMenuClose}
-      onFocus={openShopMenu}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setShopOpen(false);
-        }
-      }}
-    >
-      <NavLink
-        className={`header-menu-item header-shop-trigger${shopOpen ? ' is-open' : ''}`}
-        end
-        onClick={() => setShopOpen((open) => !open)}
-        prefetch="intent"
-        to="/collections/all"
-      >
-        Shop All
-      </NavLink>
-      <div
-        className="header-mega-menu"
-        aria-label="Shop collections and categories"
-        onMouseEnter={openShopMenu}
-        onMouseLeave={scheduleShopMenuClose}
-      >
-        <div className="header-mega-menu-inner">
-          <section className="header-mega-column" aria-labelledby="header-mega-collections">
-            <h2 id="header-mega-collections">Collections</h2>
-            <NavLink onClick={close} prefetch="intent" to="/collections/all">All</NavLink>
-            <NavLink onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
-            <NavLink onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
-            <NavLink onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-            <NavLink onClick={close} prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
-          </section>
-          <section className="header-mega-column" aria-labelledby="header-mega-shop-all">
-            <h2 id="header-mega-shop-all">Shop all</h2>
-            <ul>
-              {[
-                'Anklets',
-                'Bangles',
-                'Bracelets',
-                'Chains',
-                'Charms',
-                'Earrings',
-                'Necklaces',
-                'Pendants',
-                'Rings',
-                'Toe Rings',
-              ].map((category) => (
-                <li key={category}>
-                  <NavLink
-                    onClick={close}
-                    prefetch="intent"
-                    to={`/collections/${category.toLowerCase().replace(' ', '-')}`}
-                  >
-                    {category}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    if (open === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(null);
+      navRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-menu-toggle="${open}"]`)
+        ?.focus();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!navRef.current?.contains(event.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [open]);
+
+  useEffect(() => cancelClose, []);
 
   return (
     <nav
-      className={className}
-      role="navigation"
-      aria-label={viewport === 'desktop' ? 'Main navigation' : 'Mobile navigation'}
+      ref={navRef}
+      className="header-menu-desktop"
+      aria-label="Main navigation"
+      onBlur={(event) => {
+        if (!navRef.current?.contains(event.relatedTarget as Node | null)) {
+          setOpen(null);
+        }
+      }}
     >
-      {viewport === 'mobile' && (
-        <>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/">Home</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/about">About</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
-          <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/collections/all">Shop All</NavLink>
-        </>
-      )}
-      {viewport === 'desktop' && <>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/">Home</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/about">About</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/best-sellers">Best Sellers</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/holiday-gifts">Holiday Gifts</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/fine-jewelry">Fine Jewelry</NavLink>
-        <NavLink className="header-menu-item" end prefetch="intent" to="/collections/gold-layered-plus">Gold-Layered Plus</NavLink>
-        {shopMenu}
-      </>}
-      {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        if (['contact', 'catalog', 'home', 'jewels by tulz', 'jewels by tulz too', 'fine-inspired jewelry', 'gold-layered plus', 'fine jewelry', 'shop', 'faq'].includes(item.title.toLowerCase())) return null;
-        const itemUrl = item.url;
-        if (typeof itemUrl !== 'string' || itemUrl.length === 0) return null;
-
-        const url = resolveMenuItemUrl(
-          {...item, url: itemUrl},
-          primaryDomainUrl,
-          publicStoreDomain,
-        );
-        return (
-          <NavLink
-            className="header-menu-item"
-            end
-            key={item.id}
-            onClick={close}
-            prefetch="intent"
-            to={url}
-          >
-            {item.title}
-          </NavLink>
-        );
-      })}
-      <NavLink className="header-menu-item" end onClick={close} prefetch="intent" to="/faq">FAQ</NavLink>
+      <ul className="site-nav">
+        {items.map((item, index) => {
+          const hasPanel = Boolean(item.columns?.length);
+          const panelId = `site-nav-panel-${index}`;
+          return (
+            <li
+              key={item.label}
+              className={`site-nav-item${open === index ? ' is-open' : ''}`}
+              onMouseEnter={hasPanel ? () => openNow(index) : undefined}
+              onMouseLeave={hasPanel ? closeSoon : undefined}
+            >
+              <NavLink
+                className="header-menu-item"
+                end
+                prefetch="intent"
+                to={item.to}
+                onClick={() => setOpen(null)}
+              >
+                {item.label}
+              </NavLink>
+              {hasPanel && (
+                <>
+                  <button
+                    type="button"
+                    className="site-nav-toggle"
+                    aria-expanded={open === index}
+                    aria-controls={panelId}
+                    data-menu-toggle={index}
+                    onClick={() => setOpen(open === index ? null : index)}
+                  >
+                    <span className="sr-only">{item.label} menu</span>
+                    <ChevronIcon />
+                  </button>
+                  <div
+                    id={panelId}
+                    className="site-nav-panel"
+                    hidden={open !== index}
+                  >
+                    <div className="site-nav-panel-inner">
+                      {item.columns!.map((column, columnIndex) => (
+                        <MenuColumnLinks
+                          key={column.heading}
+                          column={column}
+                          id={`${panelId}-${columnIndex}`}
+                          onNavigate={() => setOpen(null)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
+  );
+}
+
+/** Mobile menu inside the side drawer: one accordion per section. */
+function MobileMenu({items}: {items: MenuItem[]}) {
+  const {close} = useAside();
+  const [open, setOpen] = useState<number | null>(null);
+
+  return (
+    <nav className="header-menu-mobile" aria-label="Mobile navigation">
+      <ul className="mobile-nav">
+        {items.map((item, index) => {
+          if (!item.columns?.length) {
+            return (
+              <li key={item.label}>
+                <NavLink
+                  className="mobile-nav-link"
+                  end
+                  prefetch="intent"
+                  to={item.to}
+                  onClick={close}
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            );
+          }
+          const panelId = `mobile-nav-panel-${index}`;
+          return (
+            <li key={item.label}>
+              <button
+                type="button"
+                className="mobile-nav-toggle"
+                aria-expanded={open === index}
+                aria-controls={panelId}
+                onClick={() => setOpen(open === index ? null : index)}
+              >
+                {item.label}
+                <ChevronIcon />
+              </button>
+              <div id={panelId} className="mobile-nav-panel" hidden={open !== index}>
+                <NavLink
+                  className="mobile-nav-all"
+                  end
+                  prefetch="intent"
+                  to={item.to}
+                  onClick={close}
+                >
+                  {item.collection ? `Shop all ${item.label}` : `${item.label} overview`}
+                </NavLink>
+                {item.columns.map((column, columnIndex) => (
+                  <MenuColumnLinks
+                    key={column.heading}
+                    column={column}
+                    id={`${panelId}-${columnIndex}`}
+                    onNavigate={close}
+                  />
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function MenuColumnLinks({
+  column,
+  id,
+  onNavigate,
+}: {
+  column: MenuColumn;
+  id: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="site-nav-column">
+      {column.to ? (
+        <NavLink
+          id={id}
+          className="site-nav-heading"
+          end
+          prefetch="intent"
+          to={column.to}
+          onClick={onNavigate}
+        >
+          {column.heading}
+        </NavLink>
+      ) : (
+        <p id={id} className="site-nav-heading">
+          {column.heading}
+        </p>
+      )}
+      <ul aria-labelledby={id}>
+        {column.links.map((link) => (
+          <li key={link.to}>
+            <NavLink end prefetch="intent" to={link.to} onClick={onNavigate}>
+              {link.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
 
@@ -328,57 +434,3 @@ function BagIcon() {
 function MenuIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>;
 }
-
-function resolveMenuItemUrl(
-  item: {url: string},
-  primaryDomainUrl: string,
-  publicStoreDomain: string,
-) {
-  return item.url.includes('myshopify.com') ||
-    item.url.includes(publicStoreDomain) ||
-    item.url.includes(primaryDomainUrl)
-    ? new URL(item.url).pathname
-    : item.url;
-}
-
-const FALLBACK_HEADER_MENU = {
-  id: 'gid://shopify/Menu/199655587896',
-  items: [
-    {
-      id: 'gid://shopify/MenuItem/461609500728',
-      resourceId: null,
-      tags: [],
-      title: 'Collections',
-      type: 'HTTP',
-      url: '/collections',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461609533496',
-      resourceId: null,
-      tags: [],
-      title: 'Blog',
-      type: 'HTTP',
-      url: '/blogs/journal',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461609566264',
-      resourceId: null,
-      tags: [],
-      title: 'Policies',
-      type: 'HTTP',
-      url: '/policies',
-      items: [],
-    },
-    {
-      id: 'gid://shopify/MenuItem/461609599032',
-      resourceId: 'gid://shopify/Page/92591030328',
-      tags: [],
-      title: 'About',
-      type: 'PAGE',
-      url: '/pages/about',
-      items: [],
-    },
-  ],
-};

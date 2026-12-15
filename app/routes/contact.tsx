@@ -27,7 +27,20 @@ export async function action({request, context}: Route.ActionArgs) {
   const lastName = String(formData.get('last_name') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim();
   const subject = String(formData.get('subject') ?? '').trim();
-  const message = String(formData.get('message') ?? '').trim();
+  const note = String(formData.get('message') ?? '').trim();
+  // Optional fields sent by the Custom Jewelry consultation form.
+  const details = (
+    [
+      ['Phone', 'phone'],
+      ['Interested in', 'interest'],
+      ['Budget', 'budget'],
+      ['Preferred contact', 'contact_method'],
+    ] as const
+  )
+    .map(([label, key]) => [label, String(formData.get(key) ?? '').trim().slice(0, 200)])
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`);
+  const message = note && details.length ? `${details.join('\n')}\n\n${note}` : note;
 
   if (
     !firstName ||

@@ -49,7 +49,15 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <style>{`
+        {/* Raw, so React does not escape ">" (browsers don't unescape <style>). */}
+        <style dangerouslySetInnerHTML={{__html: HERO_CSS}} />
+      </section>
+    </>
+  );
+}
+
+/** Static hero styles (no runtime values). */
+const HERO_CSS = `
           .hero {
             color: #fff;
             display: block;
@@ -257,8 +265,4 @@ export function Hero() {
           @media (prefers-reduced-motion: reduce) {
             .hero-store-button { transition: none; }
           }
-        `}</style>
-      </section>
-    </>
-  );
-}
+        `;

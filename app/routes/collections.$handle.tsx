@@ -12,6 +12,12 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {PAGE_SIZE, parsePage, withPage} from '~/lib/pagination';
 import {ProductItem} from '~/components/ProductItem';
 import {
+  CategoryTiles,
+  CategoryTilesLoading,
+  type CategoryTileGroup,
+} from '~/components/CategoryTiles';
+import {categoryGroupsFor} from '~/lib/catalog/menu';
+import {
   ActiveFilterChips,
   CollectionFilters,
   getClearFiltersUrl,
@@ -480,9 +486,84 @@ function getTypePageUrl(action: string, search: string, page: number) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  return {};
+function loadDeferredData({context, params, request}: Route.LoaderArgs) {
+  const handle = params.handle ?? '';
+  const url = new URL(request.url);
+  const groups = categoryGroupsFor(handle);
+  // Category tiles only on the unfiltered first page: while a shopper is
+  // filtering or paging, the products come first.
+  const isBasePage =
+    getCollectionFilters(url.searchParams).length === 0 &&
+    !url.searchParams.has('cursor') &&
+    parsePage(url.searchParams.get('page')) === 1;
+  return {
+    categoryTiles:
+      groups.length && isBasePage
+        ? loadCategoryTiles(context.storefront, groups).catch(
+            (error: unknown) => {
+              console.error(error);
+              return [] as CategoryTileGroup[];
+            },
+          )
+        : null,
+  };
 }
+
+async function loadCategoryTiles(
+  storefront: Route.LoaderArgs['context']['storefront'],
+  groups: ReturnType<typeof categoryGroupsFor>,
+): Promise<CategoryTileGroup[]> {
+  const {collections} = await storefront.query(CATEGORY_TILES_QUERY, {
+    cache: storefront.CacheLong(),
+  });
+  const byHandle = new Map(collections.nodes.map((node) => [node.handle, node]));
+  return groups
+    .map((group) => ({
+      heading: group.heading,
+      to: group.to,
+      tiles: group.links.flatMap((link) => {
+        const node = byHandle.get(link.collection);
+        const product = node?.products.nodes[0];
+        // Same rule as the menu: hide categories with no products yet.
+        if (!node || !product) return [];
+        return [
+          {
+            label: link.label,
+            to: link.to,
+            image: node.image ?? product.featuredImage ?? null,
+          },
+        ];
+      }),
+    }))
+    .filter((group) => group.tiles.length > 0);
+}
+
+const CATEGORY_TILES_QUERY = `#graphql
+  query CategoryTiles($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    collections(first: 250) {
+      nodes {
+        handle
+        image {
+          url
+          altText
+          width
+          height
+        }
+        products(first: 1, sortKey: BEST_SELLING) {
+          nodes {
+            featuredImage {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+    }
+  }
+` as const;
 
 export default function Collection() {
   const {
@@ -494,6 +575,7 @@ export default function Collection() {
     activeFilters,
     sortBy,
     preservedParams,
+    categoryTiles,
   } =
     useLoaderData<typeof loader>();
   const location = useLocation();
@@ -517,8 +599,17 @@ export default function Collection() {
     <div className="collection">
       <div className="collection-header">
         <h1>{collection.title}</h1>
-        <p className="collection-description">{collection.description}</p>
+        {collection.description && (
+          <p className="collection-description">{collection.description}</p>
+        )}
       </div>
+      {categoryTiles && (
+        <Suspense fallback={<CategoryTilesLoading />}>
+          <Await resolve={categoryTiles}>
+            {(groups) => <CategoryTiles groups={groups} />}
+          </Await>
+        </Suspense>
+      )}
       <div className="collection-browse">
         <Suspense fallback={<CollectionFiltersLoading />}>
           <Await resolve={filterSizingData}>

@@ -224,6 +224,17 @@ export const HEADER_QUERY = `#graphql
     menu(handle: $headerMenuHandle) {
       ...Menu
     }
+    # Which collections have products, so the menu can hide empty links.
+    menuCollections: collections(first: 250) {
+      nodes {
+        handle
+        products(first: 1) {
+          nodes {
+            id
+          }
+        }
+      }
+    }
   }
   ${MENU_FRAGMENT}
 ` as const;

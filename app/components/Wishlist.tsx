@@ -1,4 +1,12 @@
-import {createContext, useContext, useEffect, useState} from 'react';
+import {
+  createContext,
+  startTransition,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type {ReactNode} from 'react';
 
 export interface WishlistProduct {
@@ -25,15 +33,21 @@ export function WishlistProvider({children}: {children: ReactNode}) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let saved: WishlistProduct[] = [];
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
-      if (Array.isArray(saved)) {
-        setItems(saved.filter(isWishlistProduct));
-      }
+      const parsed: unknown = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+      if (Array.isArray(parsed)) saved = parsed.filter(isWishlistProduct);
     } catch {
       // Start with an empty wishlist when storage is unavailable or invalid.
     }
-    setReady(true);
+    // A transition lets React finish hydrating streamed Suspense sections
+    // (collection filters, category tiles) before the saved wishlist
+    // re-renders the header and product cards inside them. An urgent update
+    // here would make those sections drop their server HTML.
+    startTransition(() => {
+      setItems(saved);
+      setReady(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -45,7 +59,7 @@ export function WishlistProvider({children}: {children: ReactNode}) {
     }
   }, [items, ready]);
 
-  function toggle(product: WishlistProduct) {
+  const toggle = useCallback((product: WishlistProduct) => {
     setItems((current) =>
       current.some((item) => item.id === product.id)
         ? current.filter((item) => item.id !== product.id)
@@ -62,10 +76,12 @@ export function WishlistProvider({children}: {children: ReactNode}) {
             },
           ],
     );
-  }
+  }, []);
+
+  const value = useMemo(() => ({items, ready, toggle}), [items, ready, toggle]);
 
   return (
-    <WishlistContext.Provider value={{items, ready, toggle}}>
+    <WishlistContext.Provider value={value}>
       {children}
     </WishlistContext.Provider>
   );

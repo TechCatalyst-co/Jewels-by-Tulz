@@ -4,6 +4,7 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "app/**/*.d.ts",
+    "scripts/**/*.ts",
     "*.ts",
     "*.tsx",
     "*.d.ts",
@@ -34,6 +35,7 @@
       "~/*": ["app/*"]
     },
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "rootDirs": [".", "./.react-router/types"],
     "incremental": true,
     "composite": false,

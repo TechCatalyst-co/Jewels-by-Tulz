@@ -59,7 +59,7 @@ export function FeaturedCategories() {
         <ul className="category-usps" aria-label="Shopping benefits">
           <li className="category-usp">
             <ShippingIcon />
-            <span>Free Shipping over $49</span>
+            <span>Free Shipping over $99</span>
           </li>
           <li className="category-usp">
             <ReturnsIcon />

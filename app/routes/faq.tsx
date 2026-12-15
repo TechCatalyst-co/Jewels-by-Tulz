@@ -22,7 +22,7 @@ const FAQ_SECTIONS: FaqSection[] = [
       {
         question: 'How long will it take for my order to arrive?',
         answer:
-          'Standard domestic orders typically ship within 5 to 10 business days. Expedited shipping options are available at checkout.',
+          'We start processing your order as soon as it is received. Each piece can take up to 10 days to produce before it ships, so please allow 2 to 3 weeks for delivery. Expedited shipping options are available at checkout.',
       },
       {
         question: 'Do you ship internationally?',
