@@ -163,6 +163,10 @@ export function Hero() {
             letter-spacing: .14em;
             text-transform: uppercase;
           }
+          .hero-store-button--primary .hero-store-name {
+            font-size: 13px;
+            font-weight: 700;
+          }
           .hero-store-action {
             font: 600 14px/1 var(--font-sans, Georgia, serif);
             letter-spacing: .06em;
@@ -240,6 +244,7 @@ export function Hero() {
             .hero-store-name { font-size: 9px; letter-spacing: .1em; }
             .hero-store-action { font-size: 12px; }
           }
+            .hero-store-button--primary .hero-store-name { font-size: 11px; letter-spacing: .08em; }
           @media (min-width: 520px) and (max-width: 700px) {
             .hero { min-height: 100svh; }
             .hero-content { min-height: 100svh; padding-bottom: 11svh; }
