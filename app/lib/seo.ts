@@ -16,7 +16,44 @@ export const SITE = {
   email: 'lorapg@yahoo.com',
   defaultImage: '/jewelry-campaign.jpg',
   locale: 'en_US',
+  /** Official social profiles, linked from the footer. */
+  sameAs: [
+    'https://www.instagram.com/jewelsbytulz/',
+    'https://www.tiktok.com/@jewels.by.tulz',
+  ],
 } as const;
+
+/** Titles longer than this skip the " | Jewels by Tulz" suffix so the product name isn't truncated in results. */
+const MAX_TITLE_FOR_SUFFIX = 50;
+
+/**
+ * The canonical origin for URLs in canonical tags, Open Graph, JSON-LD,
+ * robots.txt and sitemaps. Set PUBLIC_SITE_URL (e.g. https://www.example.com)
+ * in production so every host serving the site (custom domain, *.netlify.app,
+ * deploy previews) points search engines at the one production domain.
+ */
+export function siteOrigin(request: Request, env?: {PUBLIC_SITE_URL?: string}) {
+  const configured = env?.PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  if (configured && /^https?:\/\//.test(configured)) return configured;
+  return new URL(request.url).origin.replace(/^http:\/\/(?!localhost|127\.)/, 'https://');
+}
+
+/**
+ * Whether this host may be indexed. Netlify deploy previews and branch deploys
+ * (`<prefix>--<site>.netlify.app`) never are; when PUBLIC_SITE_URL is set, only
+ * its host is.
+ */
+export function isIndexableHost(request: Request, env?: {PUBLIC_SITE_URL?: string}) {
+  const host = new URL(request.url).hostname;
+  if (/--[a-z0-9-]+\.netlify\.app$/i.test(host)) return false;
+  const configured = env?.PUBLIC_SITE_URL?.trim();
+  if (!configured) return true;
+  try {
+    return new URL(configured).hostname === host;
+  } catch {
+    return true;
+  }
+}
 
 type MatchLike = {id?: string; data?: unknown; loaderData?: unknown} | undefined;
 
@@ -47,7 +84,8 @@ export function cleanDescription(text?: string | null, max = 160) {
 }
 
 export function withSiteName(title: string) {
-  return title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+  if (title.includes(SITE.name) || title.length > MAX_TITLE_FOR_SUFFIX) return title;
+  return `${title} | ${SITE.name}`;
 }
 
 type JsonLd = Record<string, unknown>;
@@ -130,6 +168,7 @@ export function siteJsonLd(origin: string, logo?: string): JsonLd[] {
       url: `${origin}/`,
       description: SITE.description,
       email: SITE.email,
+      sameAs: SITE.sameAs,
       ...(logo ? {logo: absoluteUrl(origin, logo), image: absoluteUrl(origin, logo)} : {}),
       brand: [
         {'@type': 'Brand', name: SITE.name},

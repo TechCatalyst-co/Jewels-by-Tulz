@@ -2,6 +2,7 @@ import * as serverBuild from 'virtual:react-router/server-build';
 import type {Context} from '@netlify/edge-functions';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
 import {createHydrogenRouterContext} from '~/lib/context';
+import {isIndexableHost} from '~/lib/seo';
 
 /**
  * In production this runs in Deno (Netlify Edge Functions),
@@ -23,6 +24,23 @@ export default async function handler(
 ): Promise<Response | undefined> {
   try {
     const env = getEnv() as unknown as Env;
+
+    /**
+     * One URL per page: /about/ -> /about (301). Leaves "/" and files alone.
+     * Only for GET/HEAD so form posts are never redirected.
+     */
+    const requestUrl = new URL(request.url);
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      requestUrl.pathname.length > 1 &&
+      requestUrl.pathname.endsWith('/')
+    ) {
+      requestUrl.pathname = requestUrl.pathname.replace(/\/+$/, '') || '/';
+      return new Response(null, {
+        status: 301,
+        headers: {Location: requestUrl.pathname + requestUrl.search},
+      });
+    }
 
     // Netlify Edge Functions support waitUntil natively. Hydrogen only uses
     // `waitUntil` from the execution context at runtime.
@@ -85,6 +103,11 @@ export default async function handler(
         statusText: response.statusText,
         headers,
       });
+    }
+
+    /** Keep deploy previews, branch deploys and non-production hosts out of search. */
+    if (!isIndexableHost(request, env)) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
 
     if (hydrogenContext.session.isPending) {

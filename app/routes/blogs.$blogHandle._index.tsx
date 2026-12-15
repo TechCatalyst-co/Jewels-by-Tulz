@@ -4,7 +4,7 @@ import {Image, getPaginationVariables} from '@shopify/hydrogen';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {seoMeta} from '~/lib/seo';
+import {seoMeta, SITE} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const blog = data?.blog;
@@ -12,8 +12,12 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   return seoMeta({
     matches,
     title: blog.seo?.title || blog.title,
-    description: blog.seo?.description,
+    description:
+      blog.seo?.description ||
+      `${blog.title}: articles on fine jewelry, diamonds, gemstones and jewelry care from ${SITE.name}.`,
     path: `/blogs/${blog.handle}`,
+    // An empty blog is a thin page; index it once it has articles.
+    noindex: blog.articles.nodes.length === 0,
   });
 };
 

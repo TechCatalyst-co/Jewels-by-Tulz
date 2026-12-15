@@ -1,8 +1,12 @@
 import type {Route} from './+types/[robots.txt]';
+import {isIndexableHost, siteOrigin} from '~/lib/seo';
 
-export function loader({request}: Route.LoaderArgs) {
-  const url = new URL(request.url);
-  const body = robotsTxtData({url: url.origin});
+export function loader({request, context}: Route.LoaderArgs) {
+  const {env} = context;
+  // Deploy previews and other non-production hosts must stay out of every index.
+  const body = isIndexableHost(request, env)
+    ? robotsTxtData({url: siteOrigin(request, env)})
+    : 'User-agent: *\nDisallow: /';
 
   return new Response(body, {
     status: 200,
@@ -14,22 +18,37 @@ export function loader({request}: Route.LoaderArgs) {
   });
 }
 
-const AI_CRAWLERS = [
-  'GPTBot',
+/**
+ * AI search, answer-engine and user-triggered fetchers. These decide whether
+ * the store can be found and cited in ChatGPT search, Claude, Perplexity,
+ * Copilot and DuckDuckGo answers.
+ */
+const AI_SEARCH_CRAWLERS = [
   'OAI-SearchBot',
   'ChatGPT-User',
-  'ClaudeBot',
   'Claude-SearchBot',
   'Claude-User',
   'PerplexityBot',
   'Perplexity-User',
+  'DuckAssistBot',
+  'Bingbot',
+];
+
+/**
+ * Model-training crawlers and opt-out tokens. Allowed today by the owner's
+ * choice; to opt out of AI training without affecting search visibility,
+ * move these to a `Disallow: /` group.
+ */
+const AI_TRAINING_CRAWLERS = [
+  'GPTBot',
+  'ClaudeBot',
   'Google-Extended',
   'Applebot-Extended',
-  'Bingbot',
   'CCBot',
   'meta-externalagent',
-  'DuckAssistBot',
 ];
+
+const AI_CRAWLERS = [...AI_SEARCH_CRAWLERS, ...AI_TRAINING_CRAWLERS];
 
 function robotsTxtData({url}: {url?: string}) {
   const sitemapUrl = url ? `${url}/sitemap.xml` : undefined;

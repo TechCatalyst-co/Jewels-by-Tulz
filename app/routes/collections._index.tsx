@@ -3,6 +3,27 @@ import type {Route} from './+types/collections._index';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {breadcrumbJsonLd, getOrigin, seoMeta, SITE} from '~/lib/seo';
+
+export const meta: Route.MetaFunction = ({matches, location}) =>
+  seoMeta({
+    matches,
+    title: 'Jewelry Collections',
+    description: `Browse every ${SITE.name} collection: diamond, gold, gemstone and bridal jewelry, sterling silver, and Jewels by Tulz Too gold-layered pieces.`,
+    path: '/collections',
+    // Paginated listings (?cursor=…) are duplicates of the first page.
+    noindex: location.search.length > 1,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Jewelry Collections',
+        url: `${getOrigin(matches)}/collections`,
+        isPartOf: {'@id': `${getOrigin(matches)}/#website`},
+      },
+      breadcrumbJsonLd(getOrigin(matches), [{name: 'Collections', path: '/collections'}]),
+    ],
+  });
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

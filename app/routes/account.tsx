@@ -7,6 +7,11 @@ import {
 } from 'react-router';
 import type {Route} from './+types/account';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
+import {seoMeta} from '~/lib/seo';
+
+/** Private customer pages: never indexed (child routes inherit this). */
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({matches, title: 'Your account', noindex: true});
 
 export function shouldRevalidate() {
   return true;

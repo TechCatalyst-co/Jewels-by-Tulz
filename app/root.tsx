@@ -11,13 +11,14 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-import favicon from '~/assets/jewels-by-tulz-logo.png';
+import logo from '~/assets/jewels-by-tulz-logo.png';
+import favicon from '~/assets/jewels-by-tulz-icon-192.png';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
-import {seoMeta} from '~/lib/seo';
+import {seoMeta, siteOrigin} from '~/lib/seo';
 import {WishlistProvider} from './components/Wishlist';
 
 export type RootLoader = typeof loader;
@@ -64,16 +65,29 @@ export function links() {
       rel: 'preconnect',
       href: 'https://shop.app',
     },
-    {rel: 'icon', type: 'image/png', sizes: '16x16', href: favicon},
-    {rel: 'icon', type: 'image/png', sizes: '32x32', href: favicon},
-    {rel: 'icon', type: 'image/png', sizes: '48x48', href: favicon},
-    {rel: 'apple-touch-icon', type: 'image/png', sizes: '180x180', href: favicon},
+    {rel: 'icon', type: 'image/png', sizes: '192x192', href: favicon},
+    {rel: 'apple-touch-icon', href: favicon},
   ];
 }
 
-/** Fallback tags for routes that don't define their own `meta`. */
-export const meta: Route.MetaFunction = ({matches}) =>
-  seoMeta({matches, title: 'Fine Jewelry for Every Day'});
+/**
+ * Fallback tags for routes that don't define their own `meta`, and for error
+ * pages (404/500), which must never be indexed.
+ */
+export const meta: Route.MetaFunction = ({matches, error}) => {
+  if (error) {
+    const notFound = isRouteErrorResponse(error) && error.status === 404;
+    return seoMeta({
+      matches,
+      title: notFound ? 'Page not found' : 'Something went wrong',
+      description: notFound
+        ? 'This page could not be found. Browse all jewelry or contact Jewels by Tulz for help.'
+        : undefined,
+      noindex: true,
+    });
+  }
+  return seoMeta({matches, title: 'Fine Jewelry for Every Day', noindex: true});
+};
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -89,8 +103,8 @@ export async function loader(args: Route.LoaderArgs) {
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     /** Absolute origin used to build canonical, Open Graph and JSON-LD URLs. */
-    siteUrl: new URL(args.request.url).origin.replace(/^http:\/\/(?!localhost|127\.)/, 'https://'),
-    logoUrl: favicon,
+    siteUrl: siteOrigin(args.request, env),
+    logoUrl: logo,
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,

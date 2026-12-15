@@ -1,6 +1,6 @@
 import {Link} from 'react-router';
 import welcomeImage from '~/assets/welcome-image.webp';
-import welcomeImageMobile from '~/assets/welcome-image-mobile.png';
+import welcomeImageMobile from '~/assets/welcome-image-mobile.jpg';
 
 export function Hero() {
   return (
@@ -10,14 +10,21 @@ export function Hero() {
           className="hero-image-link"
           to="/collections/all"
           aria-label="Explore all jewelry collections"
-          style={{backgroundImage: `url(${welcomeImageMobile})`}}
         >
-          <img
-            className="hero-image"
-            src={welcomeImage}
-            alt="A warm welcome inside the Jewels by Tulz showroom"
-            loading="eager"
-          />
+          {/* Each viewport downloads only its own crop, at high priority (LCP image). */}
+          <picture>
+            <source media="(max-width: 700px)" srcSet={welcomeImageMobile} width={1036} height={1518} />
+            <img
+              className="hero-image"
+              src={welcomeImage}
+              alt="A warm welcome inside the Jewels by Tulz showroom"
+              width={1870}
+              height={841}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
         </Link>
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-wall-sign" aria-hidden="true">
@@ -188,7 +195,7 @@ const HERO_CSS = `
           .hero-image-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
           @media (max-width: 700px) {
             .hero { min-height: max(680px, 145vw); }
-            .hero-image { display: none; object-position: 20% 50%; }
+            .hero-image { object-position: center center; }
             .hero-image-link { background-position: center center; background-repeat: no-repeat; background-size: cover; }
             .hero-wall-sign {
               align-items: center;
