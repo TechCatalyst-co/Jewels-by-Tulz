@@ -22,12 +22,31 @@
   src: url('/fonts/cinzel-bold/Cinzel-Black.otf') format('opentype');
 }
 
+/* EB Garamond's Regular cut has hairline strokes that read faint on white.
+   The 400 slot uses the Medium cut so body copy reads darker; 600 and 700
+   get real SemiBold and Bold files instead of browser-faked bold. */
 @font-face {
   font-family: 'EB Garamond';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 500;
   font-display: swap;
-  src: url('/fonts/EB_Garamond/static/EBGaramond-Regular.ttf') format('truetype');
+  src: url('/fonts/EB_Garamond/static/EBGaramond-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/EB_Garamond/static/EBGaramond-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('/fonts/EB_Garamond/static/EBGaramond-Bold.ttf') format('truetype');
 }
 
 :root {
@@ -52,7 +71,8 @@
   --color-background-subtle: #e8d8b0;
   --color-dark: #1a1d1a;
   --color-light: #fff;
-  --color-text-muted: #68675e;
+  /* Secondary text (prices, notes): 9:1 on the page background. */
+  --color-text-muted: #45443d;
   --color-accent-gold: #c29b38;
   /* Deeper gold for focus rings: at least 3:1 on every light background
      (WCAG 1.4.11). The lighter accent gold is only 1.9-2.6:1. */
@@ -70,6 +90,10 @@ body {
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.6;
+  /* Cinzel ships no Medium cut, and its Regular strokes look faint at the
+     11-14px sizes used for product names and prices. A hairline stroke in
+     the text's own color thickens every letter slightly. */
+  -webkit-text-stroke: 0.25px currentColor;
 }
 
 button,
@@ -1856,7 +1880,7 @@ button.reset:hover:not(:has(> *)) {
   font-size: 13px;
   font-style: italic;
   letter-spacing: 0.02em;
-  opacity: 0.75;
+  color: var(--color-text-muted);
   text-transform: none;
 }
 
@@ -3482,7 +3506,7 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .product-price-on-sale s {
-  opacity: 0.5;
+  color: var(--color-text-muted);
 }
 
 .product-options-grid {
@@ -3591,7 +3615,7 @@ button.reset:hover:not(:has(> *)) {
 
 .order-search-active {
   font-weight: normal;
-  opacity: 0.7;
+  color: var(--color-text-muted);
   margin-left: 0.5rem;
 }
 
