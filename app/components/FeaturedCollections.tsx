@@ -21,7 +21,7 @@ const collections: FeaturedCollection[] = [
   },
   {
     name: 'Jewels by Tulz Too',
-    href: '/collections/fine-inspired-jewelry',
+    href: '/collections/gold-layered-plus',
     image: '/featured-fine-inspired.jpg',
     imageAlt: 'Close-up of layered delicate gold necklaces',
     callToAction: 'Explore Gold-Layered Plus',
