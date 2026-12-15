@@ -21,7 +21,8 @@ export function Hero() {
               width={1870}
               height={841}
               loading="eager"
-              fetchPriority="high"
+              // React 18 only passes the lowercase attribute through to the HTML.
+              {...{fetchpriority: 'high'}}
               decoding="async"
             />
           </picture>

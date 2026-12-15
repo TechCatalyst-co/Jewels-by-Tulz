@@ -46,7 +46,9 @@ export const meta: Route.MetaFunction = ({data, matches, location}) => {
     path,
     image: collection.image?.url,
     imageAlt: collection.image?.altText ?? collection.title,
-    noindex: isVariantUrl,
+    // An empty collection is a thin page (the menu hides it too): keep it out
+    // of the index until it has products.
+    noindex: isVariantUrl || collection.products.nodes.length === 0,
     jsonLd: [
       {
         '@context': 'https://schema.org',
