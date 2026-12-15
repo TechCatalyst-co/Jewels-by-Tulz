@@ -3218,6 +3218,14 @@ button.reset:hover:not(:has(> *)) {
   color: var(--color-text-muted);
 }
 
+.collection-pagination .pagination-status {
+  color: var(--color-dark);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+
 .collection-pagination .pagination-prev,
 .collection-pagination .pagination-next {
   display: flex;
