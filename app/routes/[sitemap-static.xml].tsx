@@ -1,10 +1,24 @@
 import type {Route} from './+types/[sitemap-static.xml]';
+import {siteOrigin} from '~/lib/seo';
 
-/** Custom storefront pages that Shopify's sitemap API doesn't know about. */
-const STATIC_PATHS = ['/', '/about', '/faq', '/contact', '/collections/all', '/policies/terms-and-privacy'];
+/**
+ * Custom storefront pages that Shopify's sitemap API doesn't know about.
+ * Add a path here whenever a new indexable route file is created.
+ */
+const STATIC_PATHS = [
+  '/',
+  '/collections/all',
+  '/collections',
+  '/custom-jewelry',
+  '/about',
+  '/faq',
+  '/contact',
+  '/policies',
+  '/policies/terms-and-privacy',
+];
 
-export function loader({request}: Route.LoaderArgs) {
-  const origin = new URL(request.url).origin;
+export function loader({request, context}: Route.LoaderArgs) {
+  const origin = siteOrigin(request, context.env);
   const urls = STATIC_PATHS.map(
     (path) => `  <url><loc>${origin}${path}</loc></url>`,
   ).join('\n');

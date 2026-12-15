@@ -1,6 +1,16 @@
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
+import {breadcrumbJsonLd, getOrigin, seoMeta, SITE} from '~/lib/seo';
+
+export const meta: Route.MetaFunction = ({matches}) =>
+  seoMeta({
+    matches,
+    title: 'Store Policies',
+    description: `${SITE.name} store policies: shipping, returns and refunds, privacy, and terms of service.`,
+    path: '/policies',
+    jsonLd: [breadcrumbJsonLd(getOrigin(matches), [{name: 'Policies', path: '/policies'}])],
+  });
 
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);

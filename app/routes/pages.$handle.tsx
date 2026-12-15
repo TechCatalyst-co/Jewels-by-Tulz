@@ -1,7 +1,7 @@
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {seoMeta} from '~/lib/seo';
+import {cleanDescription, seoMeta, SITE} from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const page = data?.page;
@@ -9,7 +9,10 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   return seoMeta({
     matches,
     title: page.seo?.title || page.title,
-    description: page.seo?.description,
+    description:
+      page.seo?.description ||
+      cleanDescription(page.body) ||
+      `${page.title} at ${SITE.name}.`,
     path: `/pages/${page.handle}`,
   });
 };
@@ -35,6 +38,11 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
 
   if (params.handle === 'wishlist') {
     throw redirect('/wishlist');
+  }
+
+  // The storefront has its own contact page; keep one URL for it.
+  if (params.handle === 'contact') {
+    throw redirect('/contact', 301);
   }
 
   const [{page}] = await Promise.all([
@@ -74,7 +82,7 @@ export default function Page() {
       <header>
         <h1>{page.title}</h1>
       </header>
-      <main dangerouslySetInnerHTML={{__html: page.body}} />
+      <div className="page-body" dangerouslySetInnerHTML={{__html: page.body}} />
     </div>
   );
 }

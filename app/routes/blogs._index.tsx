@@ -7,8 +7,10 @@ import {seoMeta} from '~/lib/seo';
 
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
+// A list of blog names is a thin page: let crawlers follow it to the blogs
+// and articles, which carry their own canonical URLs.
 export const meta: Route.MetaFunction = ({matches}) =>
-  seoMeta({matches, title: 'Journal', path: '/blogs'});
+  seoMeta({matches, title: 'Journal', path: '/blogs', noindex: true});
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

@@ -1,5 +1,5 @@
 import type {Route} from './+types/[llms.txt]';
-import {SITE} from '~/lib/seo';
+import {SITE, siteOrigin} from '~/lib/seo';
 
 /**
  * /llms.txt — a plain-markdown map of the store for AI assistants and answer
@@ -7,8 +7,8 @@ import {SITE} from '~/lib/seo';
  * products and policies stay current without manual edits.
  */
 export async function loader({request, context}: Route.LoaderArgs) {
-  const origin = new URL(request.url).origin;
-  const {storefront} = context;
+  const {storefront, env} = context;
+  const origin = siteOrigin(request, env);
 
   const data = await storefront
     .query(LLMS_QUERY, {cache: storefront.CacheLong()})
@@ -49,11 +49,12 @@ export async function loader({request, context}: Route.LoaderArgs) {
 
 > ${SITE.description}
 
-${SITE.name} is an online fine-jewelry store run by a third-generation jeweler. It sells rings, necklaces, chains, earrings and bracelets in gold, natural and lab-grown diamonds and gemstones, and takes custom design requests. Jewels by Tulz Too is its more affordable line of thick gold-layered jewelry that is water- and tarnish-resistant. Orders ship worldwide; domestic orders usually arrive in 3 to 5 business days, and unworn items can be returned within 30 days of delivery (custom pieces are final sale).
+${SITE.name} is an online fine-jewelry store run by a third-generation jeweler. It sells rings, necklaces, chains, earrings and bracelets in gold, natural and lab-grown diamonds and gemstones, and takes custom design requests. Jewels by Tulz Too is its more affordable line of thick gold-layered jewelry that is water- and tarnish-resistant. Orders ship worldwide. Each piece can take up to 10 days to produce before it ships, so delivery usually takes 2 to 3 weeks (expedited shipping is available at checkout). Unworn, undamaged items in their original packaging can be returned within 10 days of delivery for a refund or exchange; customized and personalized pieces are final sale. These details mirror the FAQ at /faq; keep the two in sync.
 
 ## Key pages
 
 ${link('Shop all jewelry', '/collections/all')}
+${link('Custom jewelry', '/custom-jewelry', 'Custom engagement rings, fine jewelry and redesigns of heirloom pieces')}
 ${link('About Jewels by Tulz', '/about', 'Family history, personal service, and the Jewels by Tulz Too line')}
 ${link('FAQ', '/faq', 'Shipping, materials, jewelry care, ring sizing, custom designs and returns')}
 ${link('Contact', '/contact', `Custom design and order inquiries; email ${SITE.email}`)}
