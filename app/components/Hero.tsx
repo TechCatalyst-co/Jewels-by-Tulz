@@ -49,10 +49,12 @@ export function Hero() {
             <Link className="hero-store-button hero-store-button--primary" to="/collections/fine-jewelry">
               <span className="hero-store-name">Jewels by Tulz</span>
               <span className="hero-store-action">Shop the collection</span>
+              <span className="hero-store-kind">Fine Jewelry</span>
             </Link>
             <Link className="hero-store-button hero-store-button--secondary" to="/collections/gold-layered-plus">
               <span className="hero-store-name">Jewels by Tulz Too</span>
               <span className="hero-store-action">Shop the collection</span>
+              <span className="hero-store-kind">Fine-Inspired Jewelry</span>
             </Link>
           </div>
         </div>
@@ -189,6 +191,21 @@ const HERO_CSS = `
             letter-spacing: .06em;
             text-transform: uppercase;
           }
+          /* Third line: what each store sells, set off by a short hairline. */
+          .hero-store-kind {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            font: italic 400 15px/1.2 var(--font-display, Georgia, serif);
+            gap: 6px;
+            letter-spacing: .02em;
+          }
+          .hero-store-kind::before {
+            background: currentColor;
+            content: "";
+            height: 1px;
+            width: 28px;
+          }
           /* Ring sits outside the buttons, on the dark shade (15:1). Inside the
              yellow button a white ring was only 1.4:1. */
           .hero-store-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -263,6 +280,7 @@ const HERO_CSS = `
             .hero-store-name { font-size: 9px; letter-spacing: .1em; }
             .hero-store-button--primary .hero-store-name { font-size: 11px; letter-spacing: .08em; }
             .hero-store-action { font-size: 12px; }
+            .hero-store-kind { font-size: 13px; gap: 4px; }
           }
           @media (min-width: 520px) and (max-width: 700px) {
             .hero { min-height: 100svh; }
