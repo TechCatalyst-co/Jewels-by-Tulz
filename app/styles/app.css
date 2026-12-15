@@ -2358,12 +2358,26 @@ button.reset:hover:not(:has(> *)) {
 }
 
 @media (max-width: 390px) {
+  .header {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
   .header > .header-brand {
     font-size: 15px;
   }
 
   .header-ctas {
     gap: 5px;
+  }
+}
+
+/* 320px phones: menu button, logo and four icons must fit in 320px, with
+   room for the cart badge that sits 7px past the cart icon. */
+@media (max-width: 340px) {
+  .header > .header-brand {
+    font-size: 14px;
+    letter-spacing: 0.01em;
   }
 }
 
