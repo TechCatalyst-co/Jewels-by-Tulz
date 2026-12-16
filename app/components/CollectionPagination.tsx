@@ -1,4 +1,5 @@
-import {Link} from 'react-router';
+import {useEffect} from 'react';
+import {Link, useLocation} from 'react-router';
 
 type PaginationLinkProps = {
   children: React.ReactNode;
@@ -40,7 +41,7 @@ function PaginationLink({
   return (
     <Link
       to={to}
-      preventScrollReset
+      state={{focusResults: true}}
       aria-label={ariaLabel}
       className={base}
     >
@@ -68,6 +69,23 @@ export function CollectionPagination({
   totalPages,
   className,
 }: CollectionPaginationProps) {
+  const location = useLocation();
+
+  // After Next/Previous the page scrolls to the top. Move keyboard focus there
+  // too, so keyboard and screen-reader users start the new page at its heading
+  // instead of being left on the pagination button at the bottom.
+  useEffect(() => {
+    if (!(location.state as {focusResults?: boolean} | null)?.focusResults) {
+      return;
+    }
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (!heading) return;
+    if (!heading.hasAttribute('tabindex')) {
+      heading.setAttribute('tabindex', '-1');
+    }
+    heading.focus({preventScroll: true});
+  }, [location.key, location.state]);
+
   if (!hasPreviousPage && !hasNextPage) {
     return null;
   }
