@@ -51,8 +51,6 @@
 
 :root {
   --aside-width: 400px;
-  --cart-aside-summary-height-with-discount: 300px;
-  --cart-aside-summary-height: 250px;
   --grid-item-width: 355px;
   --header-height: 64px;
   --color-primary: #f8ecdf;
@@ -472,7 +470,12 @@ img {
 aside {
   background: var(--color-light);
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
   height: 100vh;
+  /* dvh tracks the visible viewport on iOS Safari, so the bottom of the
+     drawer is never hidden behind the browser toolbar. */
+  height: 100dvh;
   width: min(var(--aside-width), 100vw);
   position: fixed;
   right: calc(-1 * var(--aside-width));
@@ -484,21 +487,32 @@ aside header {
   align-items: center;
   border-bottom: 1px solid var(--color-dark);
   display: flex;
+  flex-shrink: 0;
   height: var(--header-height);
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 8px 0 20px;
 }
 
 aside header h3 {
   margin: 0;
 }
 
+/* 48x48 tap target (WCAG 2.5.5 / Apple HIG 44pt minimum). */
 aside header .close {
-  font-weight: bold;
-  opacity: 0.8;
+  align-items: center;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 36px;
+  font-weight: 400;
+  height: 48px;
+  justify-content: center;
+  line-height: 1;
+  opacity: 0.85;
+  padding: 0;
   text-decoration: none;
-  transition: all 200ms;
-  width: 20px;
+  transition: opacity 200ms;
+  width: 48px;
 }
 
 aside header .close:hover {
@@ -511,7 +525,12 @@ aside header h2 {
 }
 
 aside main {
-  margin: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
 }
 
 aside p {
@@ -671,7 +690,7 @@ button.reset:hover:not(:has(> *)) {
   display: none;
   justify-content: center;
   min-height: 44px;
-  min-width: 36px;
+  min-width: 44px;
 }
 
 .header-menu-mobile-toggle svg,
@@ -1120,14 +1139,7 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 .cart-main {
-  height: 100%;
-  max-height: calc(100vh - var(--cart-aside-summary-height));
-  overflow-y: auto;
   width: auto;
-}
-
-.cart-main.with-discount {
-  max-height: calc(100vh - var(--cart-aside-summary-height-with-discount));
 }
 
 .cart-line {
@@ -1151,14 +1163,111 @@ button.reset:hover:not(:has(> *)) {
 .cart-summary-aside {
   background: white;
   border-top: 1px solid var(--color-dark);
-  bottom: 0;
+  margin-top: 1rem;
   padding-top: 0.75rem;
-  position: absolute;
-  width: calc(var(--aside-width) - 40px);
+}
+
+.cart-summary-aside h4 {
+  margin: 0 0 0.5rem;
 }
 
 .cart-line-quantity {
+  align-items: center;
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 0.5rem;
+}
+
+.cart-line-quantity form {
+  display: contents;
+}
+
+/* Every cart control is at least 44x44 so it is easy to tap on a phone. */
+.cart-line-quantity button,
+.cart-summary-page button,
+.cart-summary-aside button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--color-dark);
+  border-radius: 2px;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 16px;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+}
+
+.cart-line-quantity button[name='decrease-quantity'],
+.cart-line-quantity button[name='increase-quantity'] {
+  font-size: 20px;
+  padding: 0;
+}
+
+.cart-line-quantity button:disabled,
+.cart-summary-page button:disabled,
+.cart-summary-aside button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cart-line-quantity .cart-line-remove {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cart-code-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 0.75rem;
+}
+
+.cart-code-form input {
+  flex: 1 1 auto;
+  font-size: 16px; /* 16px stops iOS Safari from zooming in on focus */
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.cart-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1.25rem;
+}
+
+.cart-actions a {
+  align-items: center;
+  border: 1px solid var(--color-dark);
+  border-radius: 2px;
+  display: flex;
+  font-family: var(--font-display);
+  font-size: 15px;
+  justify-content: center;
+  letter-spacing: 0.06em;
+  min-height: 52px;
+  padding: 0 20px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cart-actions .cart-checkout {
+  background: var(--color-dark);
+  color: var(--color-text-inverse);
+}
+
+.cart-actions .cart-checkout:hover {
+  background: #3a3d38;
+}
+
+.cart-actions .cart-continue {
+  background: transparent;
+  color: var(--color-dark);
 }
 
 /* Child line components (warranties, gift wrapping, etc.) */
@@ -1175,6 +1284,8 @@ button.reset:hover:not(:has(> *)) {
 .cart-subtotal {
   align-items: center;
   display: flex;
+  gap: 12px;
+  justify-content: space-between;
 }
 /*
 * --------------------------------------------------
@@ -1182,8 +1293,8 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 .predictive-search {
-  height: calc(100vh - var(--header-height) - 40px);
-  overflow-y: auto;
+  /* The drawer's <main> is the scroll container; no nested scroller here. */
+  min-height: 0;
 }
 
 .predictive-search-form {
@@ -4410,6 +4521,7 @@ button.reset:hover:not(:has(> *)) {
   box-shadow: 0 12px 28px rgba(26, 29, 26, 0.12);
   left: 0;
   max-height: calc(100vh - var(--header-height));
+  max-height: calc(100dvh - var(--header-height));
   overflow-y: auto;
   position: absolute;
   right: 0;
