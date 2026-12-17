@@ -15,15 +15,18 @@ const collections: FeaturedCollection[] = [
   {
     name: 'Jewels by Tulz',
     href: '/collections/fine-jewelry',
-    image: '/featured-fine-jewelry.jpg',
-    imageAlt: 'Close-up of a gold bracelet styled on a model',
+    image:
+      'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/D14929676_1.jpg?v=1795117900&width=1200',
+    imageAlt: '5 carat round lab-grown diamond solitaire ring in 10K yellow gold',
     callToAction: 'Explore fine jewelry',
   },
   {
     name: 'Jewels by Tulz Too',
     href: '/collections/gold-layered-plus',
-    image: '/featured-fine-inspired.jpg',
-    imageAlt: 'Close-up of layered delicate gold necklaces',
+    image:
+      'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/240294368497004544.webp?v=1796928201&width=1200',
+    imageAlt:
+      'Petal Party set: gold-plated flower necklace, bracelet and drop earrings with multicolor zirconia petals',
     callToAction: 'Explore Gold-Layered Plus',
     subtitle: 'Premium Gold-Layered Plus Collection',
     note: '(best alternative to fine jewelry)',
