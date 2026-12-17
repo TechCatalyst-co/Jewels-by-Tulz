@@ -14,7 +14,11 @@ export const SITE = {
   description:
     'Jewels by Tulz is a third-generation jeweler offering fine jewelry, natural and lab-grown diamonds, gemstones, custom designs, and Jewels by Tulz Too gold-layered pieces with personal, one-on-one service.',
   email: 'lorapg@yahoo.com',
-  defaultImage: '/jewelry-campaign.jpg',
+  /** Link-preview image: the homepage hero, cropped to 1200x630 (1.91:1) as a JPG for messaging apps. */
+  defaultImage: '/og-image.jpg',
+  defaultImageAlt: 'A warm welcome inside the Jewels by Tulz showroom',
+  defaultImageWidth: 1200,
+  defaultImageHeight: 630,
   locale: 'en_US',
   /** Official social profiles, linked from the footer. */
   sameAs: [
@@ -118,7 +122,9 @@ export function seoMeta({
   const fullTitle = withSiteName(title);
   const desc = cleanDescription(description || SITE.description) ?? SITE.description;
   const canonical = path !== undefined ? absoluteUrl(origin, path) : undefined;
-  const img = absoluteUrl(origin, image ?? SITE.defaultImage);
+  const usingDefault = !image;
+  const img = absoluteUrl(origin, image || SITE.defaultImage);
+  const alt = imageAlt || (usingDefault ? SITE.defaultImageAlt : undefined);
 
   const tags: MetaDescriptor[] = [
     {title: fullTitle},
@@ -146,9 +152,14 @@ export function seoMeta({
   if (img) {
     tags.push({property: 'og:image', content: img});
     tags.push({name: 'twitter:image', content: img});
-    if (imageAlt) {
-      tags.push({property: 'og:image:alt', content: imageAlt});
-      tags.push({name: 'twitter:image:alt', content: imageAlt});
+    if (usingDefault) {
+      tags.push({property: 'og:image:type', content: 'image/jpeg'});
+      tags.push({property: 'og:image:width', content: String(SITE.defaultImageWidth)});
+      tags.push({property: 'og:image:height', content: String(SITE.defaultImageHeight)});
+    }
+    if (alt) {
+      tags.push({property: 'og:image:alt', content: alt});
+      tags.push({name: 'twitter:image:alt', content: alt});
     }
   }
   for (const data of jsonLd) {
