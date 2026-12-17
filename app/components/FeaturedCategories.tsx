@@ -4,26 +4,26 @@ const categories = [
   {
     name: 'Necklaces',
     href: '/collections/necklaces',
-    image: '/featured-fine-inspired.jpg',
-    imageAlt: 'Delicate gold necklaces worn in layers',
+    image: 'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/242423481080901632.webp?v=1796928341&width=800',
+    imageAlt: 'Gold key pendant with a heart-shaped bow and crystal pavé on a fine chain',
   },
   {
     name: 'Earrings',
     href: '/collections/earrings',
-    image: '/category-earrings.jpg',
-    imageAlt: 'Pair of gold and diamond stud earrings',
+    image: 'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/cd338dc84954c5b0ffb43b2ece80dfcc.webp?v=1796928264&width=800',
+    imageAlt: 'Gold-plated drop earrings with a line of clear crystals and teardrop pendants',
   },
   {
     name: 'Bracelets',
     href: '/collections/bracelets',
-    image: '/featured-fine-jewelry.jpg',
-    imageAlt: 'Polished gold bracelet worn on the wrist',
+    image: 'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/D26933646_1.jpg?v=1795122294&width=800',
+    imageAlt: 'Lab-grown round diamond tennis bracelet in 14K yellow gold',
   },
   {
     name: 'Rings',
     href: '/collections/rings',
-    image: '/category-rings.jpg',
-    imageAlt: 'Gold ring worn on a hand',
+    image: 'https://cdn.shopify.com/s/files/1/0693/0461/5078/files/95d927d374b3a8a1d624d3f95ff99257.webp?v=1796928272&width=800',
+    imageAlt: 'Wide gold band ring with two rows of green teardrop zirconia stones and clear center stones',
   },
 ];
 
