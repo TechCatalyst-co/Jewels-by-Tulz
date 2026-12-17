@@ -1,7 +1,7 @@
 import type {Route} from './+types/sitemap.$type.$page[.xml]';
 import {getSitemap} from '@shopify/hydrogen';
 import {siteOrigin} from '~/lib/seo';
-import {NON_CANONICAL_PATHS, rebaseSitemap} from '~/lib/sitemap';
+import {BOILERPLATE_PAGE_HANDLES, NON_CANONICAL_PATHS, rebaseSitemap} from '~/lib/sitemap';
 
 export async function loader({
   request,
@@ -38,7 +38,10 @@ export async function loader({
     response,
     request,
     siteOrigin(request, env),
-    (path) => NON_CANONICAL_PATHS.has(path) || empty.has(path),
+    (path) =>
+      NON_CANONICAL_PATHS.has(path) ||
+      empty.has(path) ||
+      BOILERPLATE_PAGE_HANDLES.has(path.replace(/^\/pages\//, '')),
   );
   rebased.headers.set('Cache-Control', `max-age=${60 * 60 * 24}`);
 

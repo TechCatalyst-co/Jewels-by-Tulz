@@ -13,7 +13,6 @@ const STATIC_PATHS = [
   '/about',
   '/faq',
   '/contact',
-  '/policies',
   '/policies/terms-and-privacy',
 ];
 

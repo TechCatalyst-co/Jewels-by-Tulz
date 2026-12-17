@@ -9,6 +9,9 @@ export const meta: Route.MetaFunction = ({matches}) =>
     title: 'Store Policies',
     description: `${SITE.name} store policies: shipping, returns and refunds, privacy, and terms of service.`,
     path: '/policies',
+    // A short list of links to the policy pages, which carry the content and
+    // are indexed themselves.
+    noindex: true,
     jsonLd: [breadcrumbJsonLd(getOrigin(matches), [{name: 'Policies', path: '/policies'}])],
   });
 

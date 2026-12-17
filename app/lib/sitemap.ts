@@ -35,3 +35,9 @@ export async function rebaseSitemap(
  * (redirects to /contact).
  */
 export const NON_CANONICAL_PATHS = new Set(['/collections/frontpage', '/pages/contact']);
+
+/**
+ * Shopify pages whose text is the same boilerplate on every Shopify store.
+ * They stay reachable for visitors but are noindex and left out of sitemaps.
+ */
+export const BOILERPLATE_PAGE_HANDLES = new Set(['data-sharing-opt-out']);

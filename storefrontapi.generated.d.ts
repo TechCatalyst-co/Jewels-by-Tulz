@@ -417,7 +417,9 @@ export type LlmsTxtQuery = {
   };
   collections: {
     nodes: Array<
-      Pick<StorefrontAPI.Collection, 'title' | 'handle' | 'description'>
+      Pick<StorefrontAPI.Collection, 'title' | 'handle' | 'description'> & {
+        products: {nodes: Array<Pick<StorefrontAPI.Product, 'id'>>};
+      }
     >;
   };
   products: {
@@ -1631,7 +1633,7 @@ interface GeneratedQueryTypes {
     return: FooterQuery;
     variables: FooterQueryVariables;
   };
-  '#graphql\n  fragment LlmsPolicy on ShopPolicy {\n    title\n    handle\n  }\n  query LlmsTxt($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    shop {\n      shippingPolicy {\n        ...LlmsPolicy\n      }\n      refundPolicy {\n        ...LlmsPolicy\n      }\n      privacyPolicy {\n        ...LlmsPolicy\n      }\n      termsOfService {\n        ...LlmsPolicy\n      }\n    }\n    collections(first: 50, sortKey: TITLE) {\n      nodes {\n        title\n        handle\n        description\n      }\n    }\n    products(first: 100, sortKey: BEST_SELLING) {\n      nodes {\n        title\n        handle\n        productType\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n          maxVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment LlmsPolicy on ShopPolicy {\n    title\n    handle\n  }\n  query LlmsTxt($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    shop {\n      shippingPolicy {\n        ...LlmsPolicy\n      }\n      refundPolicy {\n        ...LlmsPolicy\n      }\n      privacyPolicy {\n        ...LlmsPolicy\n      }\n      termsOfService {\n        ...LlmsPolicy\n      }\n    }\n    collections(first: 250, sortKey: TITLE) {\n      nodes {\n        title\n        handle\n        description\n        products(first: 1) {\n          nodes {\n            id\n          }\n        }\n      }\n    }\n    products(first: 100, sortKey: BEST_SELLING) {\n      nodes {\n        title\n        handle\n        productType\n        priceRange {\n          minVariantPrice {\n            amount\n            currencyCode\n          }\n          maxVariantPrice {\n            amount\n            currencyCode\n          }\n        }\n      }\n    }\n  }\n': {
     return: LlmsTxtQuery;
     variables: LlmsTxtQueryVariables;
   };

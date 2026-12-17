@@ -29,11 +29,10 @@ const INDEXABLE = [
   '/custom-jewelry',
   '/collections',
   '/collections/all',
-  '/policies',
   '/policies/terms-and-privacy',
 ];
 /** Private or utility pages that must be noindex (and must not 5xx). */
-const NOINDEX = ['/cart', '/search', '/search?q=ring', '/wishlist', '/collections/all?sort=price-asc'];
+const NOINDEX = ['/policies', '/pages/data-sharing-opt-out', '/cart', '/search', '/search?q=ring', '/wishlist', '/collections/all?sort=price-asc'];
 /** URLs that must return 404. */
 const NOT_FOUND = ['/this-page-does-not-exist', '/products/this-product-does-not-exist'];
 
@@ -225,7 +224,7 @@ async function main() {
       );
     }
     for (const path of INDEXABLE)
-      if (!sitemapUrls.includes(path) && path !== '/policies' && path !== '/collections')
+      if (!sitemapUrls.includes(path))
         add('MEDIUM', '/sitemap.xml', `indexable page not in any sitemap: ${path}`);
   }
 

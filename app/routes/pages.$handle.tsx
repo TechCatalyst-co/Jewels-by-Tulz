@@ -2,6 +2,7 @@ import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {cleanDescription, seoMeta, SITE} from '~/lib/seo';
+import {BOILERPLATE_PAGE_HANDLES} from '~/lib/sitemap';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const page = data?.page;
@@ -14,6 +15,8 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       cleanDescription(page.body) ||
       `${page.title} at ${SITE.name}.`,
     path: `/pages/${page.handle}`,
+    // Standard Shopify text that Google won't index as unique content.
+    noindex: BOILERPLATE_PAGE_HANDLES.has(page.handle),
   });
 };
 

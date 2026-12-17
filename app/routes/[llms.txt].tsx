@@ -22,7 +22,7 @@ export async function loader({request, context}: Route.LoaderArgs) {
 
   const collections =
     data?.collections.nodes
-      .filter((c) => c.handle !== 'frontpage')
+      .filter((c) => c.handle !== 'frontpage' && c.products.nodes.length > 0)
       .map((c) => link(c.title, `/collections/${c.handle}`, c.description)) ?? [];
 
   const products =
@@ -116,11 +116,16 @@ const LLMS_QUERY = `#graphql
         ...LlmsPolicy
       }
     }
-    collections(first: 50, sortKey: TITLE) {
+    collections(first: 250, sortKey: TITLE) {
       nodes {
         title
         handle
         description
+        products(first: 1) {
+          nodes {
+            id
+          }
+        }
       }
     }
     products(first: 100, sortKey: BEST_SELLING) {
