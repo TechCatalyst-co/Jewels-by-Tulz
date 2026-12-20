@@ -14,7 +14,7 @@ import {
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/ProductPrice';
-import {ProductImage} from '~/components/ProductImage';
+import {ProductGallery} from '~/components/ProductGallery';
 import {ProductForm} from '~/components/ProductForm';
 import {ProductItem} from '~/components/ProductItem';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -179,7 +179,12 @@ export default function Product() {
   return (
     <>
     <div className="product">
-      <ProductImage image={selectedVariant?.image} />
+      <ProductGallery
+        key={product.id}
+        images={product.images.nodes}
+        variantImage={selectedVariant?.image}
+        title={title}
+      />
       <div className="product-main">
         <h1 className="product-title">{title}</h1>
         <ProductLabels product={product} variant="page" />
@@ -348,9 +353,14 @@ const PRODUCT_FRAGMENT = `#graphql
       width
       height
     }
-    images(first: 8) {
+    images(first: 20) {
       nodes {
+        __typename
+        id
         url
+        altText
+        width
+        height
       }
     }
     encodedVariantExistence
