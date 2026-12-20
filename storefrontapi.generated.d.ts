@@ -1006,6 +1006,12 @@ export type CatalogFilterMetadataQuery = {
   };
 };
 
+export type HealthcheckQueryVariables = StorefrontAPI.Exact<{
+  [key: string]: never;
+}>;
+
+export type HealthcheckQuery = {shop: Pick<StorefrontAPI.Shop, 'id'>};
+
 export type PageQueryVariables = StorefrontAPI.Exact<{
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
@@ -1702,6 +1708,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query CatalogFilterMetadata(\n    $first: Int!\n    $after: String\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    products(first: $first, after: $after) {\n      nodes {\n        productType\n        options {\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n': {
     return: CatalogFilterMetadataQuery;
     variables: CatalogFilterMetadataQueryVariables;
+  };
+  '#graphql\n  query Healthcheck {\n    shop {\n      id\n    }\n  }\n': {
+    return: HealthcheckQuery;
+    variables: HealthcheckQueryVariables;
   };
   '#graphql\n  query Page(\n    $language: LanguageCode,\n    $country: CountryCode,\n    $handle: String!\n  )\n  @inContext(language: $language, country: $country) {\n    page(handle: $handle) {\n      handle\n      id\n      title\n      body\n      seo {\n        description\n        title\n      }\n    }\n  }\n': {
     return: PageQuery;
